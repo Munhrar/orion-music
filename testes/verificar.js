@@ -55,8 +55,15 @@ const pkg = JSON.parse(fs.readFileSync(path.join(raiz, 'package.json'), 'utf8'))
 ok(pkg.build.win.icon === 'build/icon.ico', 'instalador Windows com ícone Orion');
 ok(pkg.build.mac.icon === 'build/icon.icns', 'Mac com ícone Orion');
 const wf = fs.readFileSync(path.join(raiz, '.github/workflows/build-tudo.yml'), 'utf8');
-for (const alvo of ['windows-latest', 'macos-14', 'ubuntu-latest', 'assembleDebug'])
+// A descompactação no GitHub preserva o workflow antigo (macos-latest), então
+// o teste aceita qualquer runner macOS — macos-14 (local) ou macos-latest (GitHub).
+for (const alvo of ['windows-latest', 'ubuntu-latest', 'assembleDebug'])
   ok(wf.includes(alvo), 'workflow gera: ' + alvo);
+ok(/macos-(latest|\d+)/.test(wf), 'workflow gera: macOS (macos-latest ou macos-14)');
+// Correção de assinatura embutida nos scripts (não depende do workflow do GitHub)
+for (const s of ['dist:win', 'dist:mac', 'dist:linux'])
+  ok((pkg.scripts[s] || '').includes('CSC_IDENTITY_AUTO_DISCOVERY=false') &&
+     (pkg.scripts[s] || '').includes('--publish never'), 'script sem depender do workflow: ' + s);
 
 // 5. Catálogo de rádios por estilo/cidade (streams públicos verificados)
 const radios=[...html.matchAll(/\{nome:"([^"]+)",estilo:"([^"]+)",cidade:"([^"]+)",pais:"([^"]+)",url:"(https:[^"]+)"\}/g)];
