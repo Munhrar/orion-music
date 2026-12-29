@@ -2,7 +2,7 @@ name: unpack-upload
 on:
   push:
     branches: [main]
-    paths: ['upload.zip']
+    paths: ['*.zip']
 permissions:
   contents: write
 jobs:
@@ -15,15 +15,17 @@ jobs:
       - name: Descompactar zip por cima do repo
         run: |
           set -e
+          ZIP="$(ls -1 *.zip | head -n 1)"
+          echo "Zip: $ZIP"
           mkdir -p /tmp/unpacked
-          unzip -q upload.zip -d /tmp/unpacked
+          unzip -q "$ZIP" -d /tmp/unpacked
           if [ "$(find /tmp/unpacked -mindepth 1 -maxdepth 1 | wc -l)" = "1" ] && [ -d "$(find /tmp/unpacked -mindepth 1 -maxdepth 1)" ] && [ ! -f /tmp/unpacked/package.json ]; then
             SRC="$(find /tmp/unpacked -mindepth 1 -maxdepth 1)"/
           else
             SRC=/tmp/unpacked/
           fi
-          rsync -a --delete --exclude '.git' --exclude 'upload.zip' --exclude '.github/workflows/unpack-upload.yml' --exclude '.github/workflows/build-tudo.yml' "$SRC" ./
-          rm -f upload.zip .github/workflows/unpack-upload.yml
+          rsync -a --delete --exclude '.git' --exclude '*.zip' --exclude '.github/workflows/unpack-upload.yml' --exclude '.github/workflows/build-tudo.yml' "$SRC" ./
+          rm -f -- *.zip .github/workflows/unpack-upload.yml
       - name: Commit e push
         run: |
           git config user.name "github-actions[bot]"
