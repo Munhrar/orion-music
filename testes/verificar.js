@@ -55,7 +55,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(raiz, 'package.json'), 'utf8'))
 ok(pkg.build.win.icon === 'build/icon.ico', 'instalador Windows com ícone Orion');
 ok(pkg.build.mac.icon === 'build/icon.icns', 'Mac com ícone Orion');
 const wf = fs.readFileSync(path.join(raiz, '.github/workflows/build-tudo.yml'), 'utf8');
-for (const alvo of ['windows-latest', 'macos-latest', 'ubuntu-latest', 'assembleDebug'])
+for (const alvo of ['windows-latest', 'macos-14', 'ubuntu-latest', 'assembleDebug'])
   ok(wf.includes(alvo), 'workflow gera: ' + alvo);
 
 // 5. Catálogo de rádios por estilo/cidade (streams públicos verificados)
