@@ -51,13 +51,32 @@ body.claro .filtros button{background:#ece5fa;color:#221543}
 .linha .selo{font-size:11px;background:#3a2766;color:#d8ccff;border-radius:12px;padding:2px 9px;white-space:nowrap}
 body.claro .linha .selo{background:#ece5fa;color:#4c3485}
 .aviso{font-size:13px;opacity:.8;line-height:1.5}
+.abas-servicos{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.abas-servicos button{flex:1;min-width:150px;padding:13px 10px;font-size:16px;font-weight:700;border-radius:14px;background:#241447;border:1px solid #4a3480}
+body.claro .abas-servicos button{background:#ece5fa;color:#221543}
+.abas-servicos button.ativo{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.painel-servico{display:none}.painel-servico.ativa{display:block}
+.ponto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9a8fb5;margin-right:5px;vertical-align:1px}
+.ponto.online{background:#22c55e}.ponto.offline{background:#ef4444}
+.ponto.verificando{background:#f59e0b;animation:pulso 1s infinite alternate}
+@keyframes pulso{from{opacity:.3}to{opacity:1}}
+.linha.fora-do-ar{opacity:.5}
 #player{background:#1b1035;border-top:1px solid #3a2766;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #player img#capa-atual{width:58px;height:58px;border-radius:10px;object-fit:cover;background:#2a1a52}
 #agora{min-width:150px;max-width:230px}#agora .tit{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #agora .art{font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .controles{display:flex;align-items:center;gap:7px}
-.controles button{border-radius:50%;width:42px;height:42px;padding:0;font-size:17px}
+.controles button{border-radius:50%;width:42px;height:42px;padding:0;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+.controles button svg{width:20px;height:20px;fill:currentColor;flex:none}
 #btn-play{width:52px;height:52px;font-size:21px;background:#7c3aed}
+#btn-play svg{width:26px;height:26px}
+#btn-favorito-atual.ativo{color:#facc15}
+#btn-repetir{position:relative}
+#btn-repetir.rep-uma::after{content:"1";position:absolute;right:5px;bottom:3px;font-size:10px;font-weight:700}
+#player label svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px}
+#btn-ouvindo-rapido svg{width:16px;height:16px;fill:currentColor;vertical-align:-3px;margin-right:4px}
+.linha.clicavel{cursor:pointer}
+img{color:transparent}
 #progresso-wrap{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;font-size:12px}
 #progresso{flex:1}input[type=range]{accent-color:#8b5cf6}
 .modal-fundo{display:none;position:fixed;inset:0;background:rgba(8,4,20,.72);z-index:50;align-items:center;justify-content:center;padding:16px}
@@ -100,7 +119,7 @@ body.mini main{display:none}
   <button data-view="podcasts">🎙️ Podcasts</button>
   <button data-view="letras">🎤 Letras</button>
   <button data-view="ferramentas">🛠️ Ferramentas</button>
-  <button data-view="integracoes">🔗 Spotify e outros</button>
+  <button data-view="integracoes">▶ YouTube, Spotify e Deezer</button>
   <button data-view="ouvindo">📸 Estou ouvindo agora</button>
   <button data-view="freya">💜 Freya recomenda</button>
 </aside>
@@ -133,9 +152,16 @@ body.mini main{display:none}
     <div class="filtros" id="filtros-radio"></div>
     <div class="barra-ferramentas">
       <input type="search" id="busca-radio" placeholder="Buscar rádio, cidade ou país..." size="30" aria-label="Buscar rádio">
+      <button id="btn-verificar-radios">🔎 Verificar rádios</button>
+      <label class="aviso"><input type="checkbox" id="chk-mostrar-fora"> mostrar fora do ar</label>
       <span class="aviso" id="resumo-radio"></span>
     </div>
+    <p class="aviso" id="estado-verificacao">Ao abrir esta aba, o Orion testa cada rádio no seu aparelho e só mostra as que estão online e tocando. <span class="ponto online"></span>online <span class="ponto verificando"></span>verificando <span class="ponto offline"></span>fora do ar (escondida).</p>
     <div id="lista-radio"></div>
+    <h3 style="margin:24px 0 8px">▶ Rádios do YouTube (ao vivo 24h)</h3>
+    <div id="lista-radio-youtube"></div>
+    <div id="radio-youtube-player"></div>
+    <p class="aviso">Rádios ao vivo do YouTube tocando aqui dentro, sem conta. O YouTube pode mostrar anúncios de vez em quando, como no site dele.</p>
     <h3 style="margin:24px 0 8px">Minhas rádios</h3>
     <div class="barra-ferramentas">
       <input id="radio-nome" placeholder="Nome da rádio" size="18">
@@ -143,7 +169,7 @@ body.mini main{display:none}
       <button id="btn-add-radio">Adicionar rádio</button>
     </div>
     <div id="lista-minhas-radios"></div>
-    <p class="aviso">Catálogo com streams públicos verificados, separados por estilo e cidade. Em streams online, equalizador e karaokê podem não atuar (limitação do navegador com áudio de outro site).</p>
+    <p class="aviso">Catálogo com streams públicos (MP3/AAC que o navegador toca), separados por estilo e cidade, com verificação automática ao abrir a aba. Em streams online, equalizador e karaokê podem não atuar (limitação do navegador com áudio de outro site).</p>
   </section>
   <section class="view" id="view-podcasts">
     <h2>Podcasts</h2>
@@ -210,8 +236,14 @@ body.mini main{display:none}
     </div>
   </section>
   <section class="view" id="view-integracoes">
-    <h2>Spotify, YouTube Music e Deezer</h2>
+    <h2>YouTube, Spotify e Deezer</h2>
+    <div class="abas-servicos" role="tablist" aria-label="Serviços de música">
+      <button data-aba-servico="youtube" class="ativo">▶ YouTube</button>
+      <button data-aba-servico="spotify">🟢 Spotify</button>
+      <button data-aba-servico="deezer">🎧 Deezer</button>
+    </div>
     <p class="aviso">Cada serviço exige a <b>sua própria conta</b> (e, no Spotify/YouTube, uma chave gratuita criada por você no site do serviço). O Orion não guarda sua senha: a entrada é feita na página oficial do serviço. Tocar a música inteira dentro do Orion depende das regras de cada serviço (ex.: Spotify completo exige Premium); quando não der, o Orion toca a prévia de 30s ou abre no serviço.</p>
+    <div class="painel-servico" id="painel-spotify">
     <div class="cartao" style="margin-bottom:14px">
       <h3>Spotify</h3>
       <div class="barra-ferramentas">
@@ -224,7 +256,11 @@ body.mini main{display:none}
         <button id="btn-spotify-buscar">Buscar</button>
       </div>
       <div id="spotify-resultados"></div>
+      <p class="aviso">Rádios e playlists do Spotify abrem no próprio Spotify (a rádio dele não toca dentro de outros aplicativos).</p>
+      <button id="btn-spotify-abrir">Abrir o Spotify</button>
     </div>
+    </div>
+    <div class="painel-servico" id="painel-deezer">
     <div class="cartao" style="margin-bottom:14px">
       <h3>Deezer</h3>
       <div class="barra-ferramentas">
@@ -237,6 +273,16 @@ body.mini main{display:none}
       </div>
       <div id="deezer-resultados"></div>
       <p class="aviso">A busca do Deezer funciona sem conta e toca a prévia de 30s; a música inteira abre no Deezer.</p>
+      <h3>📻 Rádios do Deezer</h3>
+      <div class="barra-ferramentas"><button id="btn-deezer-radios">Carregar rádios do Deezer</button>
+      <span class="aviso">Sem conta: toca as prévias de 30s de cada rádio, uma atrás da outra.</span></div>
+      <div id="deezer-radios"></div>
+    </div>
+    </div>
+    <div class="painel-servico ativa" id="painel-youtube">
+    <div class="cartao" style="margin-bottom:14px">
+      <h3>📻 Rádios do YouTube (ao vivo 24h, sem conta)</h3>
+      <div id="lista-youtube-radios"></div>
     </div>
     <div class="cartao">
       <h3>YouTube Music / YouTube</h3>
@@ -248,6 +294,7 @@ body.mini main{display:none}
       <div id="youtube-resultados"></div><div id="youtube-player"></div>
       <p class="aviso">Com a sua chave, a busca aparece aqui e o vídeo toca embutido. Sem chave, use o botão para abrir a busca no YouTube Music.</p>
       <button id="btn-ytmusic-abrir">Abrir YouTube Music</button>
+    </div>
     </div>
   </section>
   <section class="view" id="view-ouvindo">
@@ -292,21 +339,21 @@ body.mini main{display:none}
 </main>
 </div>
 <footer id="player">
-  <img id="capa-atual" src="icones/orion-128.png" alt="Capa">
+  <img id="capa-atual" src="icones/orion-128.png" alt="">
   <div id="agora"><div class="tit" id="agora-titulo">Nenhuma música</div><div class="art" id="agora-artista">Adicione músicas para começar</div></div>
   <div class="controles">
-    <button id="btn-aleatorio" title="Aleatório">🔀</button>
-    <button id="btn-anterior" title="Anterior">⏮</button>
-    <button id="btn-play" title="Tocar/pausar (espaço)">▶</button>
-    <button id="btn-proxima" title="Próxima">⏭</button>
-    <button id="btn-repetir" title="Repetir">🔁</button>
-    <button id="btn-favorito-atual" title="Favoritar">⭐</button>
+    <button id="btn-aleatorio" title="Aleatório" aria-label="Aleatório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button>
+    <button id="btn-anterior" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+    <button id="btn-play" title="Tocar/pausar (espaço)" aria-label="Tocar/pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+    <button id="btn-proxima" title="Próxima" aria-label="Próxima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6h2v12h-2z"/></svg></button>
+    <button id="btn-repetir" title="Repetir" aria-label="Repetir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button>
+    <button id="btn-favorito-atual" title="Favoritar" aria-label="Favoritar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
   </div>
   <div id="progresso-wrap"><span id="tempo-atual">0:00</span>
     <input type="range" id="progresso" min="0" max="1000" value="0"><span id="tempo-total">0:00</span></div>
-  <label title="Volume">🔊 <input type="range" id="volume" min="0" max="100" value="90" style="width:90px"></label>
+  <label title="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg> <input type="range" id="volume" min="0" max="100" value="90" style="width:90px"></label>
   <button class="pequeno" id="btn-eq2">Equalizador</button>
-  <button class="pequeno" id="btn-ouvindo-rapido">📸 Estou ouvindo</button>
+  <button class="pequeno" id="btn-ouvindo-rapido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>Estou ouvindo</button>
 </footer>
 <input type="file" id="arquivos-musica" accept="audio/*,.mp3,.ogg,.m4a,.flac,.wav,.opus,.aac" multiple hidden>
 <input type="file" id="arquivos-pasta" webkitdirectory hidden>
@@ -328,6 +375,14 @@ let faixas=[];            // {id,titulo,artista,album,capa,fav,plays,ultima,url?
 let playlists=JSON.parse(localStorage.getItem('orion-music-playlists')||'[]');
 let historico=JSON.parse(localStorage.getItem('orion-music-historico')||'[]');
 let fila=[], atual=null, ordemAtual=[], indiceAtual=-1;
+let youtubeAtual=null; // {id,nome,canal,alvo,tocando} quando uma rádio do YouTube está na barra
+const ICONE_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const ICONE_PAUSA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+/* Imagem quebrada (capa externa, miniatura do YouTube...) vira o ícone Orion, nunca o quadrado quebrado. */
+document.addEventListener('error',e=>{
+ const t=e.target;
+ if(t&&t.tagName==='IMG'&&!t.dataset.reserva){t.dataset.reserva='1';t.src='icones/orion-128.png';}
+},true);
 let aleatorio=!!cfg.aleatorio, repetir=cfg.repetir||'nao'; // nao|tudo|uma
 /* Catálogo de rádios: streams públicos verificados em 29/12/2026, por estilo e cidade. */
 const ESTILOS_RADIO=['Dance','Eurodance','Trance','Techno','House & Tribal','Underground','Hits das cidades','Rock & Indie','Chill','Brasil'];
@@ -338,7 +393,7 @@ const RADIOS_ORION=[
  {nome:"Radio Record",estilo:"Dance",cidade:"Moscou",pais:"Rússia",url:"https://radiorecord.hostingradio.ru/rr_main96.aacp"},
  {nome:"DFM",estilo:"Dance",cidade:"Moscou",pais:"Rússia",url:"https://dfm.hostingradio.ru/dfm96.aacp"},
  {nome:"SLAM!",estilo:"Dance",cidade:"Amsterdã",pais:"Holanda",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/SLAM_MP3_SC"},
- {nome:"Radio 538",estilo:"Dance",cidade:"Hilversum",pais:"Holanda",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538AAC.aac"},
+ {nome:"Radio 538",estilo:"Dance",cidade:"Hilversum",pais:"Holanda",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538_SC"},
  {nome:"NRJ",estilo:"Dance",cidade:"Paris",pais:"França",url:"https://scdn.nrjaudio.fm/fr/30001/mp3_128.mp3"},
  {nome:"Miami Beach Radio",estilo:"Dance",cidade:"Miami",pais:"EUA",url:"https://streaming.radiostreamlive.com/miamibeachradio_devices"},
  {nome:"Pulse 102.7",estilo:"Dance",cidade:"Nova York",pais:"EUA",url:"https://a10.asurahosting.com:7100/radio.mp3"},
@@ -350,18 +405,18 @@ const RADIOS_ORION=[
  {nome:"DFM Disco 90",estilo:"Eurodance",cidade:"Moscou",pais:"Rússia",url:"https://dfm-disc90.hostingradio.ru/disc9096.aacp"},
  {nome:"Dance Wave Retro",estilo:"Eurodance",cidade:"Online",pais:"Internacional",url:"https://dancewave.online/retro.mp3"},
  {nome:"Flash Hits",estilo:"Eurodance",cidade:"São Paulo",pais:"Brasil",url:"https://radio.flashhits.com.br/mp3"},
- {nome:"TranceBase.FM",estilo:"Trance",cidade:"Online",pais:"Alemanha",url:"https://listen.trancebase.fm/tunein-mp3-pls"},
+ {nome:"TranceBase.FM",estilo:"Trance",cidade:"Online",pais:"Alemanha",url:"https://listener3.mp3.tb-group.fm/trb.mp3"},
  {nome:"Sunshine Live Trance",estilo:"Trance",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/trance/mp3-192/stream.sunshine-live.de/"},
  {nome:"Record Trancemission",estilo:"Trance",cidade:"Moscou",pais:"Rússia",url:"https://radiorecord.hostingradio.ru/tm96.aacp"},
  {nome:"SomaFM Deep Space One",estilo:"Trance",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/deepspaceone-128-mp3"},
  {nome:"Sunshine Live Techno",estilo:"Techno",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/techno/mp3-192/stream.sunshine-live.de/"},
  {nome:"Record Techno",estilo:"Techno",cidade:"Moscou",pais:"Rússia",url:"https://radiorecord.hostingradio.ru/techno96.aacp"},
  {nome:"HÖR Berlin",estilo:"Techno",cidade:"Berlim",pais:"Alemanha",url:"https://hoer.stream.laut.fm/hoer"},
- {nome:"TechnoBase.FM",estilo:"Techno",cidade:"Online",pais:"Alemanha",url:"https://listen.technobase.fm/tunein-mp3-pls"},
+ {nome:"TechnoBase.FM",estilo:"Techno",cidade:"Online",pais:"Alemanha",url:"https://listener3.mp3.tb-group.fm/tb.mp3"},
  {nome:"Sunshine Live House",estilo:"House & Tribal",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/house/mp3-192/stream.sunshine-live.de/"},
  {nome:"MAX.DANCE Tribal House",estilo:"House & Tribal",cidade:"Stuttgart",pais:"Alemanha",url:"https://maxdance.stream.laut.fm/maxdance"},
  {nome:"HearMe Latin House",estilo:"House & Tribal",cidade:"Londres",pais:"Reino Unido",url:"https://radio.hearme.fm:8358/stream"},
- {nome:"HouseTime.FM",estilo:"House & Tribal",cidade:"Online",pais:"Alemanha",url:"https://listen.housetime.fm/tunein-mp3-pls"},
+ {nome:"HouseTime.FM",estilo:"House & Tribal",cidade:"Online",pais:"Alemanha",url:"https://listener3.mp3.tb-group.fm/ht.mp3"},
  {nome:"Chillhouse Live",estilo:"House & Tribal",cidade:"Dresden",pais:"Alemanha",url:"https://stream.chillhouse-live.com/live"},
  {nome:"SomaFM Fluid",estilo:"House & Tribal",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/fluid-128-mp3"},
  {nome:"NTS Radio 1",estilo:"Underground",cidade:"Londres",pais:"Reino Unido",url:"https://stream-relay-geo.ntslive.net/stream"},
@@ -376,13 +431,13 @@ const RADIOS_ORION=[
  {nome:"Radio Nova",estilo:"Underground",cidade:"Paris",pais:"França",url:"https://novazz.ice.infomaniak.ch/novazz-128.mp3"},
  {nome:"FluxFM",estilo:"Underground",cidade:"Berlim",pais:"Alemanha",url:"https://streams.fluxfm.de/live/mp3-320/audio/"},
  {nome:"KIIS FM 102.7",estilo:"Hits das cidades",cidade:"Los Angeles",pais:"EUA",url:"https://stream.revma.ihrhls.com/zc185"},
- {nome:"Power 106",estilo:"Hits das cidades",cidade:"Los Angeles",pais:"EUA",url:"https://14943.live.streamtheworld.com/KPWRAAC.aac"},
- {nome:"Hot 97",estilo:"Hits das cidades",cidade:"Nova York",pais:"EUA",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFMAAC.aac"},
+ {nome:"Power 106",estilo:"Hits das cidades",cidade:"Los Angeles",pais:"EUA",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/KPWR_SC"},
+ {nome:"Hot 97",estilo:"Hits das cidades",cidade:"Nova York",pais:"EUA",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFM_SC"},
  {nome:"WWOZ",estilo:"Hits das cidades",cidade:"Nova Orleans",pais:"EUA",url:"https://wwoz-sc.streamguys1.com/wwoz-hi.mp3"},
  {nome:"KUTX 98.9",estilo:"Hits das cidades",cidade:"Austin",pais:"EUA",url:"https://streams.kut.org/4428_192.mp3"},
- {nome:"WDET 101.9",estilo:"Hits das cidades",cidade:"Detroit",pais:"EUA",url:"https://wdet.cdnstream1.com/4550_256.aac"},
+ {nome:"WDET 101.9",estilo:"Hits das cidades",cidade:"Detroit",pais:"EUA",url:"https://wdet.cdnstream1.com/4550_128.mp3"},
  {nome:"radioeins",estilo:"Hits das cidades",cidade:"Berlim",pais:"Alemanha",url:"https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid"},
- {nome:"89 FM A Rádio Rock",estilo:"Rock & Indie",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_ADP.aac"},
+ {nome:"89 FM A Rádio Rock",estilo:"Rock & Indie",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_SC"},
  {nome:"SomaFM Metal Detector",estilo:"Rock & Indie",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/metal-128-mp3"},
  {nome:"SomaFM Left Coast 70s",estilo:"Rock & Indie",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/seventies-128-mp3"},
  {nome:"SomaFM Groove Salad",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/groovesalad-128-mp3"},
@@ -393,17 +448,34 @@ const RADIOS_ORION=[
  {nome:"SomaFM Mission Control",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/missioncontrol-128-mp3"},
  {nome:"Ibiza Chillout Lounge",estilo:"Chill",cidade:"Ibiza",pais:"Espanha",url:"https://0nlineradio.radioho.st/lounge-ibiza-chillout-lounge?ref=rb26"},
  {nome:"Jovem Pan FM",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://stream.zeno.fm/c45wbq2us3buv"},
- {nome:"Band FM 96.1",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SPAAC"},
- {nome:"Mix FM 106.3",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC.aac"},
- {nome:"Alpha FM 101.7",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ALPHAFM_ADP.aac"},
+ {nome:"Band FM 96.1",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SP_SC"},
+ {nome:"Mix FM 106.3",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULO_SC"},
+ {nome:"Alpha FM 101.7",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ALPHAFM_SC"},
  {nome:"Positividade FM",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://27573.live.streamtheworld.com/POSITIVIDADE_FM_SC"},
- {nome:"Rádio Cidade",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOCIDADEAAC.aac"},
- {nome:"JB FM",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/JBFMAAC.aac"},
+ {nome:"Rádio Cidade",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOCIDADE_SC"},
+ {nome:"JB FM",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/JBFM_SC"},
  {nome:"Furacão 2000",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://servidor24-1.brlogic.com:7516/live?source=website"},
  {nome:"Antena 1",estilo:"Brasil",cidade:"Porto Alegre",pais:"Brasil",url:"https://antenaone.crossradio.com.br/stream/1"},
- {nome:"Mix FM Manaus 100.7",estilo:"Brasil",cidade:"Manaus",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_MANAUSAAC.aac"},
+ {nome:"Mix FM Manaus 100.7",estilo:"Brasil",cidade:"Manaus",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_MANAUS_SC"},
  {nome:"Norte FM",estilo:"Brasil",cidade:"Manaus",pais:"Brasil",url:"https://radio.saopaulo01.com.br:10839/stream"},];
 let filtroRadio='Todos';
+/* Rádios ao vivo do YouTube (24h), conferidas em 29/12/2026: tocam embutidas, sem conta. */
+const RADIOS_YOUTUBE=[
+ {nome:"Lofi Girl — estudar e relaxar",estilo:"Lofi",canal:"Lofi Girl",id:"jfKfPfyJRdk"},
+ {nome:"Lofi Girl — dormir e relaxar",estilo:"Lofi",canal:"Lofi Girl",id:"rUxyKA_-grg"},
+ {nome:"Synthwave Radio — jogar e relaxar",estilo:"Synthwave",canal:"Lofi Girl",id:"4xDzrJKXOOY"},
+ {nome:"Chillhop Radio — jazz e lofi",estilo:"Jazz / Lofi",canal:"Chillhop Music",id:"5yx6BWlEVcY"},
+ {nome:"Chillhop — estudar e relaxar",estilo:"Lofi",canal:"Chillhop Music",id:"7NOSDKb0HlU"},
+ {nome:"The Good Life Radio — house e chill",estilo:"House",canal:"The Good Life Radio",id:"36YnV9STBqc"},
+ {nome:"Anjunabeats Radio — dance e trance",estilo:"Dance / Trance",canal:"Anjunabeats",id:"wO-r8yYivOA"},
+ {nome:"Lukë John Radio — trance e techno",estilo:"Trance / Techno",canal:"Lukë John",id:"cZ_inCcnyEk"}];
+/* Verificação de rádios: resultado guardado por 6h neste aparelho. */
+let estadoRadios={};try{estadoRadios=JSON.parse(localStorage.getItem('orion-music-radio-estado')||'{}');}catch(e){estadoRadios={};}
+let verificandoRadios=false;
+function statusRadio(url){const e=estadoRadios[url];
+ if(!e||Date.now()-e.quando>6*60*60*1000)return'desconhecido';
+ return e.ok?'online':'offline';}
+function salvarEstadoRadios(){try{localStorage.setItem('orion-music-radio-estado',JSON.stringify(estadoRadios));}catch(e){}}
 /* Rádios do usuário: mantém as que ele adicionou; descarta os 4 exemplos antigos. */
 const EXEMPLOS_ANTIGOS=['groovesalad-128-mp3','dronezone-128-mp3','lush-128-mp3','secretagent-128-mp3'];
 let radios=(JSON.parse(localStorage.getItem('orion-music-radios')||'[]'))
@@ -465,6 +537,7 @@ function fonteDaFaixa(f){
 }
 function tocarFaixa(f,lista,indice,opcoes={}){
  if(!f)return;
+ if(typeof pararYoutube==='function')pararYoutube();
  atual=f;if(lista){ordemAtual=lista;indiceAtual=indice;}
  f.plays=(f.plays||0)+1;f.ultima=Date.now();
  historico=[f.id,...historico.filter(x=>x!==f.id)].slice(0,100);
@@ -514,16 +587,20 @@ function faixaAnterior(){
  tocarFaixa(ordemAtual[i],ordemAtual,i);
 }
 function atualizarPlayer(){
- const el=elAtual(),tocando=atual&&!el.paused;
- $('btn-play').textContent=tocando?'⏸':'▶';
- $('agora-titulo').textContent=atual?atual.titulo:'Nenhuma música';
- $('agora-artista').textContent=atual?(atual.artista||'Artista desconhecido'):'Adicione músicas para começar';
- $('capa-atual').src=atual&&atual.capa?atual.capa:'icones/orion-128.png';
+ const el=elAtual();
+ const yt=!atual&&youtubeAtual?youtubeAtual:null;
+ const tocando=yt?yt.tocando:!!(atual&&!el.paused);
+ $('btn-play').innerHTML=tocando?ICONE_PAUSA:ICONE_PLAY;
+ $('agora-titulo').textContent=atual?atual.titulo:(yt?yt.nome:'Nenhuma música');
+ $('agora-artista').textContent=atual?(atual.artista||'Artista desconhecido')
+   :(yt?yt.canal+' · YouTube ao vivo':'Adicione músicas para começar');
+ const capa=$('capa-atual');delete capa.dataset.reserva;
+ capa.src=atual&&atual.capa?atual.capa:(yt?'https://i.ytimg.com/vi/'+yt.id+'/hqdefault.jpg':'icones/orion-128.png');
  $('btn-aleatorio').classList.toggle('ativo',aleatorio);
  $('btn-repetir').classList.toggle('ativo',repetir!=='nao');
- $('btn-repetir').textContent=repetir==='uma'?'🔂':'🔁';
+ $('btn-repetir').classList.toggle('rep-uma',repetir==='uma');
  $('btn-favorito-atual').classList.toggle('ativo',!!(atual&&atual.fav));
- document.title=atual?(tocando?'▶ ':'')+atual.titulo+' · Orion Music':'Orion Music';
+ document.title=(atual||yt)?(tocando?'▶ ':'')+(atual?atual.titulo:yt.nome)+' · Orion Music':'Orion Music';
 }
 [elA,elB,elS].forEach(el=>{
  el.addEventListener('play',atualizarPlayer);el.addEventListener('pause',atualizarPlayer);
@@ -540,7 +617,12 @@ function atualizarPlayer(){
    }
  });
  el.addEventListener('ended',()=>{if(el===elAtual())proximaFaixa(true);});
- el.addEventListener('error',()=>{if(el===elAtual()&&atual)toast('Erro ao tocar “'+atual.titulo+'”. O arquivo ou stream pode estar indisponível.');});
+ el.addEventListener('error',()=>{if(el!==elAtual()||!atual)return;
+   if(String(atual.id).startsWith('radio-')&&atual.url){
+     estadoRadios[atual.url]={ok:false,quando:Date.now()};salvarEstadoRadios();renderRadios();
+     toast('“'+atual.titulo+'” não respondeu agora; escondi ela da lista. Toque em “Verificar rádios” para testar de novo.');
+   }else toast('Erro ao tocar “'+atual.titulo+'”. O arquivo ou stream pode estar indisponível.');
+ });
 });
 /* ---------- Importar músicas + capa/informações automáticas (ID3) ---------- */
 function capaGerada(titulo){
@@ -636,7 +718,7 @@ function renderTudo(){
  renderLista($('lista-historico'),historico.map(id=>faixas.find(f=>f.id===id)).filter(Boolean),false);
  renderLista($('lista-mais'),[...faixas].filter(f=>f.plays>0).sort((a,b)=>b.plays-a.plays).slice(0,50),false);
  $('resumo-biblioteca').textContent=faixas.length+' música(s) · '+faixas.filter(f=>f.fav).length+' favorito(s)';
- renderPlaylists();renderFila();renderRadios();renderPodcasts();atualizarPlayer();
+ renderPlaylists();renderFila();renderRadios();renderRadiosYoutube();renderPodcasts();atualizarPlayer();
 }
 function renderFila(){
  renderLista($('lista-fila'),fila.map(id=>faixas.find(f=>f.id===id)).filter(Boolean),false);
@@ -656,29 +738,98 @@ function renderPlaylists(){
    if(p)renderLista($('playlist-faixas'),p.faixas.map(id=>faixas.find(f=>f.id===id)).filter(Boolean),false);
  }else $('playlist-aberta').innerHTML='';
 }
+function rotuloStatus(url){
+ const s=statusRadio(url);
+ if(s==='online')return '<span class="ponto online"></span>online';
+ if(s==='offline')return '<span class="ponto offline"></span>fora do ar';
+ return verificandoRadios?'<span class="ponto verificando"></span>verificando':'<span class="ponto"></span>a verificar';
+}
 function linhaRadio(r,extra){
- return '<div class="linha"><img src="icones/orion-128.png" alt=""><div class="info">'
+ const fora=statusRadio(r.url)==='offline';
+ return '<div class="linha clicavel'+(fora?' fora-do-ar':'')+'" title="Clique para ouvir"'
+  +' data-ouvir-url="'+esc(r.url)+'" data-ouvir-nome="'+esc(r.nome)
+  +'" data-ouvir-local="'+esc(r.cidade?r.cidade+' — '+r.pais:'Rádio online')+'">'
+  +'<img src="icones/orion-128.png" alt=""><div class="info">'
   +'<div class="tit">'+esc(r.nome)+'</div>'
-  +'<div class="art">'+esc(r.cidade?r.cidade+' — '+r.pais:r.url)+'</div></div>'
+  +'<div class="art">'+esc(r.cidade?r.cidade+' — '+r.pais:r.url)+' · '+rotuloStatus(r.url)+'</div></div>'
   +(r.estilo?'<span class="selo">'+esc(r.estilo)+'</span>':'')
   +extra+'</div>';
 }
+function linhaRadioYoutube(r,alvo){
+ return '<div class="linha clicavel" title="Clique para ouvir" data-youtube-linha="'+r.id
+  +'" data-youtube-nome="'+esc(r.nome)+'" data-youtube-canal="'+esc(r.canal)
+  +'" data-youtube-alvo="'+alvo+'"><img src="https://i.ytimg.com/vi/'+r.id+'/hqdefault.jpg" alt="">'
+  +'<div class="info"><div class="tit">'+esc(r.nome)+'</div>'
+  +'<div class="art">'+esc(r.canal)+' · YouTube ao vivo</div></div>'
+  +'<span class="selo">'+esc(r.estilo)+'</span>'
+  +'<button class="pequeno" data-youtube-radio="'+r.id+'" data-youtube-nome="'+esc(r.nome)
+  +'" data-youtube-canal="'+esc(r.canal)+'" data-youtube-alvo="'+alvo+'">▶ Ouvir</button>'
+  +'<button class="pequeno" data-youtube-abrir="'+r.id+'">Abrir no YouTube</button></div>';
+}
+function renderRadiosYoutube(){
+ $('lista-radio-youtube').innerHTML=RADIOS_YOUTUBE.map(r=>linhaRadioYoutube(r,'radio-youtube-player')).join('');
+ $('lista-youtube-radios').innerHTML=RADIOS_YOUTUBE.map(r=>linhaRadioYoutube(r,'youtube-player')).join('');
+}
+function pararYoutube(){
+ youtubeAtual=null;
+ const a=$('radio-youtube-player'),b=$('youtube-player');
+ if(a)a.innerHTML='';if(b)b.innerHTML='';
+}
+function comandoYoutube(func){
+ const caixa=youtubeAtual?$(youtubeAtual.alvo):null;
+ const iframe=caixa?caixa.querySelector('iframe'):null;
+ if(iframe&&iframe.contentWindow)
+   iframe.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*');
+}
+function tocarRadioYoutube(id,nome,canal,alvo){
+ youtubeAtual={id,nome,canal,alvo,tocando:true};
+ atual=null;elA.pause();elB.pause();elS.pause();
+ const outro=alvo==='radio-youtube-player'?$('youtube-player'):$('radio-youtube-player');
+ if(outro)outro.innerHTML='';
+ $(alvo).innerHTML='<iframe width="100%" height="315" style="border:0;border-radius:12px;margin-top:12px" '
+  +'src="https://www.youtube.com/embed/'+id+'?autoplay=1&enablejsapi=1&playsinline=1" '
+  +'allow="autoplay; encrypted-media" allowfullscreen title="Rádio do YouTube"></iframe>';
+ const iframe=$(alvo).querySelector('iframe');
+ if(iframe)iframe.addEventListener('load',()=>{
+   if(iframe.contentWindow)
+     iframe.contentWindow.postMessage(JSON.stringify({event:'listening',id:'orion-music'}),'*');
+ });
+ atualizarPlayer();
+ $(alvo).scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+/* Estado real do player do YouTube (1=tocando, 2=pausado) mantém o botão da barra certo. */
+window.addEventListener('message',e=>{
+ if(!youtubeAtual)return;
+ let host='';try{host=new URL(e.origin).hostname;}catch(err){return;}
+ if(host!=='youtube.com'&&!host.endsWith('.youtube.com'))return;
+ let d=e.data;try{if(typeof d==='string')d=JSON.parse(d);}catch(err){return;}
+ if(d&&d.event==='onStateChange'&&(d.info===1||d.info===2)){
+   youtubeAtual.tocando=d.info===1;atualizarPlayer();
+ }
+});
 function renderRadios(){
  const estilos=['Todos',...ESTILOS_RADIO];
  $('filtros-radio').innerHTML=estilos.map(e=>
   '<button data-filtro-radio="'+esc(e)+'" class="'+(filtroRadio===e?'ativo':'')+'">'+esc(e)+'</button>').join('');
  const termo=($('busca-radio').value||'').trim().toLowerCase();
+ const mostrarFora=$('chk-mostrar-fora')&&$('chk-mostrar-fora').checked;
  const visiveis=RADIOS_ORION.filter(r=>(filtroRadio==='Todos'||r.estilo===filtroRadio)
+  &&(mostrarFora||statusRadio(r.url)!=='offline')
   &&(!termo||(r.nome+' '+r.cidade+' '+r.pais+' '+r.estilo).toLowerCase().includes(termo)));
- $('resumo-radio').textContent=visiveis.length+' de '+RADIOS_ORION.length+' rádios';
+ const online=RADIOS_ORION.filter(r=>statusRadio(r.url)==='online').length;
+ const fora=RADIOS_ORION.filter(r=>statusRadio(r.url)==='offline').length;
+ $('resumo-radio').textContent=verificandoRadios?'verificando rádios...'
+  :(online+' online'+(fora?' · '+fora+' fora do ar (escondidas)':'')+' · '+RADIOS_ORION.length+' no catálogo');
  $('lista-radio').innerHTML=ESTILOS_RADIO.map(estilo=>{
    const doEstilo=visiveis.filter(r=>r.estilo===estilo);
    if(!doEstilo.length)return'';
    return '<div class="radio-secao"><h3>'+esc(estilo)+' <span class="qtd">('+doEstilo.length+')</span></h3>'
     +doEstilo.map(r=>linhaRadio(r,'<button class="pequeno" data-radio-url="'+esc(r.url)+'" data-radio-nome="'+esc(r.nome)+'" data-radio-local="'+esc(r.cidade+' — '+r.pais)+'">▶ Ouvir</button>')).join('')
     +'</div>';
- }).join('')||'<p class="aviso">Nenhuma rádio encontrada nesse filtro.</p>';
- $('lista-minhas-radios').innerHTML=radios.length?radios.map((r,i)=>
+ }).join('')||'<p class="aviso">Nenhuma rádio online nesse filtro agora. Toque em “Verificar rádios” ou marque “mostrar fora do ar”.</p>';
+ const minhasVisiveis=radios.map((r,i)=>({r,i}))
+  .filter(x=>($('chk-mostrar-fora')&&$('chk-mostrar-fora').checked)||statusRadio(x.r.url)!=='offline');
+ $('lista-minhas-radios').innerHTML=minhasVisiveis.length?minhasVisiveis.map(({r,i})=>
    linhaRadio(r,'<button class="pequeno" data-minha-radio="'+i+'">▶ Ouvir</button>'
     +'<button class="pequeno" data-radio-apagar="'+i+'">🗑</button>')).join('')
   :'<p class="aviso">Nenhuma rádio sua ainda. Adicione pelo formulário acima.</p>';
@@ -777,6 +928,7 @@ $('menu').addEventListener('click',e=>{
  const b=e.target.closest('[data-view]');if(!b)return;
  document.querySelectorAll('#menu button').forEach(x=>x.classList.toggle('ativo',x===b));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('ativa',v.id==='view-'+b.dataset.view));
+ if(b.dataset.view==='radio')verificarRadios(false);
  if(b.dataset.view==='ouvindo')gerarImagemOuvindo();
  if(b.dataset.view==='freya')recomendarFreya();
 });
@@ -791,10 +943,16 @@ document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.
 $('btn-tocar-tudo').onclick=()=>{const l=filtradas();if(l.length)tocarFaixa(l[0],l,0);else toast('Biblioteca vazia.');};
 $('btn-aleatorio-tudo').onclick=()=>{aleatorio=true;cfg.aleatorio=true;salvarCfg();
  const l=filtradas();if(l.length){const i=Math.floor(Math.random()*l.length);tocarFaixa(l[i],l,i);}else toast('Biblioteca vazia.');};
-$('btn-play').onclick=()=>{
+function alternarPlay(){
+ if(!atual&&youtubeAtual){
+   youtubeAtual.tocando=!youtubeAtual.tocando;
+   comandoYoutube(youtubeAtual.tocando?'playVideo':'pauseVideo');
+   atualizarPlayer();return;
+ }
  if(!atual){const l=filtradas();if(l.length)tocarFaixa(l[0],l,0);else toast('Adicione músicas primeiro.');return;}
  const el=elAtual();if(el.paused){if(ctx&&ctx.state==='suspended')ctx.resume();el.play();}else el.pause();
-};
+}
+$('btn-play').onclick=alternarPlay;
 $('btn-proxima').onclick=()=>proximaFaixa(false);
 $('btn-anterior').onclick=faixaAnterior;
 $('btn-aleatorio').onclick=()=>{aleatorio=!aleatorio;cfg.aleatorio=aleatorio;salvarCfg();atualizarPlayer();toast('Aleatório '+(aleatorio?'ligado':'desligado')+'.');};
@@ -829,8 +987,10 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='m'||e.key==='M'){const v=$('volume');v.value=+v.value===0?(cfg.volume||90):0;v.dispatchEvent(new Event('input'));}
 });
 if('mediaSession' in navigator){
- navigator.mediaSession.setActionHandler('play',()=>elAtual().play());
- navigator.mediaSession.setActionHandler('pause',()=>elAtual().pause());
+ navigator.mediaSession.setActionHandler('play',()=>{
+   if(!atual&&youtubeAtual){if(!youtubeAtual.tocando)alternarPlay();}else elAtual().play();});
+ navigator.mediaSession.setActionHandler('pause',()=>{
+   if(!atual&&youtubeAtual){if(youtubeAtual.tocando)alternarPlay();}else elAtual().pause();});
  navigator.mediaSession.setActionHandler('nexttrack',()=>proximaFaixa(false));
  navigator.mediaSession.setActionHandler('previoustrack',faixaAnterior);
 }
@@ -865,6 +1025,7 @@ function baixarBlob(blob,nome){const a=document.createElement('a');
 $('btn-add-radio').onclick=()=>{
  const nome=$('radio-nome').value.trim(),url=$('radio-url').value.trim();
  if(!nome||!/^https?:\/\//.test(url)){toast('Preencha nome e endereço válido da rádio.');return;}
+ if(/\.(pls|m3u|m3u8)(\?|$)/i.test(url)){toast('Esse endereço é uma lista (.pls/.m3u) que o navegador não toca. Cole o endereço direto do stream MP3/AAC.');return;}
  radios.push({nome,url});localStorage.setItem('orion-music-radios',JSON.stringify(radios));
  $('radio-nome').value=$('radio-url').value='';renderRadios();toast('Rádio adicionada.');
 };
@@ -881,8 +1042,58 @@ document.addEventListener('click',e=>{
  if(mr){const radio=radios[+mr.dataset.minhaRadio];ouvirRadio(radio.nome,radio.url);}
  if(ra){radios.splice(+ra.dataset.radioApagar,1);
    localStorage.setItem('orion-music-radios',JSON.stringify(radios));renderRadios();}
+ const linha=e.target.closest('[data-ouvir-url]');
+ if(linha&&!e.target.closest('button'))
+   ouvirRadio(linha.dataset.ouvirNome,linha.dataset.ouvirUrl,linha.dataset.ouvirLocal);
 });
 $('busca-radio').addEventListener('input',renderRadios);
+$('chk-mostrar-fora').addEventListener('change',renderRadios);
+$('btn-verificar-radios').onclick=()=>verificarRadios(true);
+function testarStream(url){
+ return new Promise(res=>{
+   if(/\.(pls|m3u|m3u8)(\?|$)/i.test(url)){res(false);return;}
+   const a=new Audio();let fim=false;
+   const encerrar=ok=>{if(fim)return;fim=true;clearTimeout(t);
+     try{a.pause();a.removeAttribute('src');a.load();}catch(e){}res(ok);};
+   const t=setTimeout(()=>encerrar(false),9000);
+   a.muted=true;a.preload='auto';
+   a.addEventListener('canplay',()=>encerrar(true));
+   a.addEventListener('loadedmetadata',()=>encerrar(true));
+   a.addEventListener('error',()=>encerrar(false));
+   a.src=url;
+ });
+}
+async function verificarRadios(forcar){
+ if(verificandoRadios)return;
+ const urls=[...new Set([...RADIOS_ORION.map(r=>r.url),...radios.map(r=>r.url)])]
+   .filter(u=>forcar||statusRadio(u)==='desconhecido');
+ if(!urls.length){renderRadios();return;}
+ verificandoRadios=true;renderRadios();
+ $('estado-verificacao').textContent='Verificando '+urls.length+' rádio(s) no seu aparelho... as que não responderem somem da lista.';
+ let i=0,online=0,fora=0;
+ async function trabalhador(){
+   while(i<urls.length){
+     const url=urls[i++];
+     const ok=await testarStream(url);
+     estadoRadios[url]={ok,quando:Date.now()};salvarEstadoRadios();
+     if(ok)online++;else fora++;
+     renderRadios();
+   }
+ }
+ await Promise.all(Array.from({length:5},trabalhador));
+ verificandoRadios=false;renderRadios();
+ $('estado-verificacao').textContent='Verificação pronta: '+online+' rádio(s) online e tocando'
+   +(fora?', '+fora+' fora do ar (escondidas da lista).':'.')
+   +' Resultado guardado por 6 horas; “Verificar rádios” testa tudo de novo.';
+}
+document.addEventListener('click',e=>{
+ const yr=e.target.closest('[data-youtube-radio]'),ya=e.target.closest('[data-youtube-abrir]');
+ if(yr)tocarRadioYoutube(yr.dataset.youtubeRadio,yr.dataset.youtubeNome,yr.dataset.youtubeCanal,yr.dataset.youtubeAlvo);
+ if(ya)window.open('https://www.youtube.com/watch?v='+ya.dataset.youtubeAbrir,'_blank');
+ const linha=e.target.closest('[data-youtube-linha]');
+ if(linha&&!e.target.closest('button'))
+   tocarRadioYoutube(linha.dataset.youtubeLinha,linha.dataset.youtubeNome,linha.dataset.youtubeCanal,linha.dataset.youtubeAlvo);
+});
 async function carregarPodcast(url,nomeConhecido){
  toast('Carregando podcast...');
  try{
@@ -1096,17 +1307,17 @@ async function gerarImagemOuvindo(){
    g.lineWidth=10;g.strokeStyle='#fff';g.beginPath();g.arc(540,400,300,0,Math.PI*2);g.stroke();}
  else{g.fillStyle='rgba(255,255,255,.85)';g.font='600 44px system-ui';g.textAlign='center';
    g.fillText('Escolha sua foto',540,400);}
- const capa=await carregarImagem(atual&&atual.capa);
+ const capa=await carregarImagem(atual?atual.capa:(youtubeAtual?'https://i.ytimg.com/vi/'+youtubeAtual.id+'/hqdefault.jpg':null));
  if(capa){g.save();g.beginPath();g.arc(830,650,120,0,Math.PI*2);g.clip();
    g.drawImage(capa,710,530,240,240);g.restore();
    g.lineWidth=6;g.strokeStyle='#fff';g.beginPath();g.arc(830,650,120,0,Math.PI*2);g.stroke();}
  g.fillStyle='#fff';g.textAlign='center';
  g.font='700 58px system-ui';g.fillText('🎧 Estou ouvindo agora',540,820);
- const titulo=atual?atual.titulo:'(toque uma música)';
+ const titulo=atual?atual.titulo:(youtubeAtual?youtubeAtual.nome:'(toque uma música)');
  g.font='700 '+(titulo.length>26?46:58)+'px system-ui';
  g.fillText(titulo.length>34?titulo.slice(0,34)+'…':titulo,540,905);
  g.font='400 44px system-ui';g.fillStyle='rgba(255,255,255,.88)';
- g.fillText(atual?(atual.artista||''):'',540,968);
+ g.fillText(atual?(atual.artista||''):(youtubeAtual?youtubeAtual.canal:''),540,968);
  g.font='600 34px system-ui';g.fillText('Orion Music',540,1035);
  return c;
 }
@@ -1118,7 +1329,7 @@ $('btn-baixar-ouvindo').onclick=async()=>{
  c.toBlob(b=>baixarBlob(b,'estou-ouvindo-agora.png'),'image/png');
  toast('Imagem baixada. Poste onde quiser.');
 };
-function textoOuvindo(){return '🎧 Estou ouvindo agora: '+(atual?atual.titulo+(atual.artista?' — '+atual.artista:''):'música')+' (Orion Music)';}
+function textoOuvindo(){return '🎧 Estou ouvindo agora: '+(atual?atual.titulo+(atual.artista?' — '+atual.artista:''):(youtubeAtual?youtubeAtual.nome+' — '+youtubeAtual.canal:'música'))+' (Orion Music)';}
 $('btn-compartilhar-ouvindo').onclick=async()=>{
  const c=await gerarImagemOuvindo();
  c.toBlob(async b=>{
@@ -1144,6 +1355,49 @@ document.querySelectorAll('[data-rede]').forEach(b=>b.onclick=async()=>{
  toast('Texto pronto na rede escolhida. Anexe a imagem baixada, se quiser.');
 });
 /* ---------- Integrações (conta/chave do próprio usuário) ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-aba-servico]');if(!b)return;
+ document.querySelectorAll('[data-aba-servico]').forEach(x=>x.classList.toggle('ativo',x===b));
+ document.querySelectorAll('.painel-servico').forEach(pn=>
+   pn.classList.toggle('ativa',pn.id==='painel-'+b.dataset.abaServico));
+});
+$('btn-spotify-abrir').onclick=()=>window.open('https://open.spotify.com/','_blank');
+$('btn-deezer-radios').onclick=()=>{
+ const cb='deezerRadios'+Date.now();
+ window[cb]=d=>{
+   const itens=(d.data||[]).slice(0,30);
+   $('deezer-radios').innerHTML=itens.length?itens.map((r,i)=>linhaResultado(r.title,
+     'Rádio do Deezer',r.picture_medium,
+     '<button class="pequeno" data-deezer-radio="'+i+'">▶ Ouvir prévias</button>'
+     +'<button class="pequeno" data-deezer-radio-abrir="'+r.id+'">Abrir no Deezer</button>')).join('')
+     :'<p class="aviso">Nenhuma rádio do Deezer agora.</p>';
+   window._deezerRadios=itens;delete window[cb];
+ };
+ const s=document.createElement('script');
+ s.src='https://api.deezer.com/radio?output=jsonp&callback='+cb;
+ s.onerror=()=>toast('Não consegui carregar as rádios do Deezer (rede).');
+ document.body.appendChild(s);
+};
+document.addEventListener('click',e=>{
+ const abrir=e.target.closest('[data-deezer-radio-abrir]');
+ if(abrir){window.open('https://www.deezer.com/radio/'+abrir.dataset.deezerRadioAbrir,'_blank');return;}
+ const b=e.target.closest('[data-deezer-radio]');if(!b)return;
+ const radio=window._deezerRadios[+b.dataset.deezerRadio];
+ const cb='deezerRadioFaixas'+Date.now();
+ window[cb]=d=>{
+   const faixasRadio=(d.data||[]).filter(t=>t.preview).map(t=>({id:'dzr-'+t.id,
+     titulo:t.title,artista:t.artist&&t.artist.name,album:radio.title,
+     capa:t.album&&t.album.cover_medium,url:t.preview,remota:true,plays:0,fav:false}));
+   delete window[cb];
+   if(faixasRadio.length){tocarFaixa(faixasRadio[0],faixasRadio,0);
+     toast('Rádio '+radio.title+': prévias de 30s, uma atrás da outra.');}
+   else toast('Essa rádio do Deezer não tem prévia agora.');
+ };
+ const s=document.createElement('script');
+ s.src='https://api.deezer.com/radio/'+radio.id+'/tracks?output=jsonp&callback='+cb;
+ s.onerror=()=>toast('Não consegui carregar essa rádio do Deezer (rede).');
+ document.body.appendChild(s);
+});
 function linhaResultado(titulo,artista,capa,acoes){
  return '<div class="linha"><img src="'+esc(capa||'icones/orion-128.png')+'" alt="">'
   +'<div class="info"><div class="tit">'+esc(titulo)+'</div><div class="art">'+esc(artista||'')+'</div></div>'
@@ -1256,10 +1510,10 @@ $('btn-youtube-buscar').onclick=async()=>{
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-youtube]');if(!b)return;
- elA.pause();elB.pause();elS.pause();
- $('youtube-player').innerHTML='<iframe width="100%" height="315" style="border:0;border-radius:12px;margin-top:12px" '
-   +'src="https://www.youtube.com/embed/'+b.dataset.youtube+'?autoplay=1" '
-   +'allow="autoplay; encrypted-media" allowfullscreen title="YouTube"></iframe>';
+ const linha=b.closest('.linha');
+ const nome=linha&&linha.querySelector('.tit')?linha.querySelector('.tit').textContent:'YouTube';
+ const canal=linha&&linha.querySelector('.art')?linha.querySelector('.art').textContent:'YouTube';
+ tocarRadioYoutube(b.dataset.youtube,nome,canal,'youtube-player');
 });
 /* ---------- Freya recomenda / conversa ---------- */
 function pontuar(f){

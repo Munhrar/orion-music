@@ -16,11 +16,18 @@ upload da sua biblioteca.
 - **Letras sincronizadas** (LRCLIB ou arquivo `.lrc`), **equalizador** de
   5 bandas com presets, **karaokê** (reduz a voz), crossfade, velocidade de
   reprodução e normalizar volume.
-- **Rádio online** com 71 rádios públicas verificadas, separadas por estilo
+- **Rádio online** com 71 rádios públicas, separadas por estilo
   (Dance, Eurodance, Trance, Techno, House & Tribal, Underground, Hits das
   cidades, Rock & Indie, Chill e Brasil) e por cidade — Los Angeles, Nova
-  York, Miami, Berlim, Londres, São Paulo, Rio, Manaus e mais — com filtro
-  e busca; **podcasts** por RSS, com download para ouvir offline.
+  York, Miami, Berlim, Londres, São Paulo, Rio, Manaus e mais — com filtro,
+  busca e **verificação automática**: ao abrir a aba, o Orion testa cada
+  rádio no seu aparelho e só mostra as que estão online e tocando (as fora
+  do ar ficam escondidas, com opção de mostrar); **podcasts** por RSS, com
+  download para ouvir offline.
+- **Rádios do YouTube ao vivo 24h** (Lofi Girl, Chillhop, synthwave,
+  Anjunabeats, Lukë John e mais) tocando dentro do Orion, sem conta, e aba
+  de serviços com **YouTube, Spotify e Deezer** lado a lado — incluindo as
+  rádios do Deezer (prévias de 30s sem conta).
 - **"Estou ouvindo agora"** — sua foto + nome da música numa imagem pronta
   para publicar em qualquer rede social.
 - **Freya recomenda** pelo seu gosto (favoritos, mais tocadas e artistas),
@@ -54,7 +61,7 @@ npm run dist:linux # Linux (.AppImage/.deb)
 
 O APK Android é gerado pelo workflow do GitHub Actions (Capacitor).
 
-## Spotify, YouTube Music e Deezer
+## YouTube, Spotify e Deezer
 
 Cada serviço usa a **conta e as chaves do próprio usuário** (OAuth oficial /
 chave de API gratuita criada por você). Sem conta/chave, essas partes não

@@ -68,6 +68,30 @@ for(const cidade of ['Los Angeles','Nova York','Miami','Berlim','Londres','São 
 ok(new Set(radios.map(r=>r[5])).size===radios.length,'sem stream repetido');
 ok(html.includes('filtros-radio')&&html.includes('busca-radio'),'filtro e busca de rádios');
 ok(!html.includes('Rádios de exemplo'),'sem rádios de exemplo');
+ok(radios.every(r=>!/\.(pls|m3u|m3u8)(\?|$)/i.test(r[5])),'catálogo sem playlist .pls/.m3u (navegador não toca)');
+ok(!radios.some(r=>r[5].includes('BANDFM_SPAAC')),'sem stream FLV da Band FM');
+// 6. Verificação de rádios + rádios do YouTube + abas YouTube/Spotify/Deezer
+for(const marca of ['verificarRadios','testarStream','btn-verificar-radios','chk-mostrar-fora',
+                    'orion-music-radio-estado','statusRadio','fora do ar'])
+  ok(html.includes(marca),'verificação de rádios: '+marca);
+const yt=[...html.matchAll(/\{nome:"([^"]+)",estilo:"([^"]+)",canal:"([^"]+)",id:"([A-Za-z0-9_-]{11})"\}/g)];
+ok(yt.length>=8,'rádios do YouTube ('+yt.length+')');
+for(const canal of ['Lofi Girl','Chillhop Music','Anjunabeats'])
+  ok(yt.some(r=>r[3]===canal),'rádio do YouTube: '+canal);
+ok(html.includes('lista-radio-youtube')&&html.includes('lista-youtube-radios'),'rádios do YouTube na aba Rádio e na aba YouTube');
+for(const aba of ['youtube','spotify','deezer'])
+  ok(html.includes('data-aba-servico="'+aba+'"')&&html.includes('id="painel-'+aba+'"'),'aba em cima: '+aba);
+ok(html.includes('api.deezer.com/radio'),'rádios do Deezer');
+
+// 7. Clique na rádio toca (linha inteira) + barra controla YouTube + ícones SVG
+for (const marca of ['data-ouvir-url', 'data-youtube-linha', 'youtubeAtual', 'alternarPlay',
+                     'enablejsapi=1', 'comandoYoutube', 'ICONE_PLAY', 'ICONE_PAUSA',
+                     "t.dataset.reserva", 'linha clicavel'])
+  ok(html.includes(marca), 'clique/ícones: ' + marca);
+ok(!html.includes('alt="Capa"'), 'capa sem texto "Capa" visível quando quebra');
+const barra = html.slice(html.indexOf('<footer id="player">'), html.indexOf('</footer>'));
+ok((barra.match(/<svg/g) || []).length >= 8, 'ícones SVG na barra do player (' + (barra.match(/<svg/g) || []).length + ')');
+ok(!/[🔀⏮⏭🔁⭐🔊📸]/.test(barra), 'barra sem emoji que some/fica quebrado');
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO OK');
 process.exit(falhas ? 1 : 0);
