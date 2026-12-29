@@ -14,7 +14,7 @@ body.claro{background:#f4f1fb;color:#221543}
 body.claro aside,body.claro header,body.claro #player,body.claro .cartao{background:#fff;color:#221543}
 header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#1b1035;border-bottom:1px solid #3a2766;flex-wrap:wrap}
 header img.logo{width:40px;height:40px;border-radius:10px}
-header h1{font-size:20px;margin:0}header .versao{font-size:12px;opacity:.75}
+header h1{font-size:20px;margin:0}
 header input[type=search]{flex:1;min-width:160px;padding:9px 12px;border-radius:20px;border:1px solid #4a3480;background:#241447;color:inherit}
 button{background:#3a2766;color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}
 button:hover{background:#4c3485}button.ativo{background:#7c3aed}button:disabled{opacity:.45;cursor:default}
@@ -64,7 +64,7 @@ main{flex:1;overflow:auto;padding:18px}
 #freya-resposta{background:#241447;border-radius:12px;padding:12px;white-space:pre-wrap;line-height:1.55;margin-top:12px;min-height:60px}
 body.claro #freya-resposta{background:#ece5fa}
 #toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;padding:10px 18px;border-radius:22px;display:none;z-index:99;max-width:92vw;text-align:center}
-body.mini aside,body.mini header .versao{display:none}
+body.mini aside{display:none}
 body.mini main{display:none}
 @media(max-width:760px){aside{width:64px;padding:8px}aside button{font-size:0;text-align:center}aside button::first-letter{font-size:19px}#agora{max-width:130px}}
 </style>
@@ -72,7 +72,7 @@ body.mini main{display:none}
 <body>
 <header>
   <img class="logo" src="icones/orion-64.png" alt="Orion Music">
-  <div><h1>Orion Music</h1><div class="versao">versão 1.0.0 · Windows, Mac, Linux e Android</div></div>
+  <h1>Orion Music</h1>
   <input type="search" id="busca" placeholder="Buscar música, artista ou álbum..." aria-label="Buscar">
   <button id="btn-importar">Adicionar músicas</button>
   <button id="btn-pasta">Importar pasta</button>

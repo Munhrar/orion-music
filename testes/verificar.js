@@ -36,10 +36,11 @@ const recursos = {
   'compartilhar': 'navigator.share', 'estou ouvindo agora': 'gerarImagemOuvindo',
   'foto do usuário': 'btn-foto-usuario', 'Spotify (conta do usuário)': 'accounts.spotify.com',
   'Deezer': 'api.deezer.com', 'YouTube': 'googleapis.com/youtube',
-  'versão visível': 'versão 1.0.0', 'ícone Orion': 'icones/orion-64.png',
+  'título só Orion Music': '<h1>Orion Music</h1>', 'ícone Orion': 'icones/orion-64.png',
   'avatar Freya': 'icones/freya-256.png'
 };
 for (const [nome, marca] of Object.entries(recursos)) ok(html.includes(marca), 'recurso: ' + nome);
+ok(!html.includes('versão 1.0.0') && !html.includes('Windows, Mac, Linux e Android</div>'), 'sem versão/plataformas no título');
 
 // 4. Arquivos de pacote
 for (const f of ['package.json', 'capacitor.config.json', 'electron/main.js',
