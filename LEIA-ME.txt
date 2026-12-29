@@ -1,0 +1,28 @@
+ORION MUSIC v1.0.0
+Player de música leve para Windows, Mac, Linux e Android (APK).
+Mesmo ícone do Orion Email.
+
+USAR AGORA (sem instalar): abra "Orion Music.html" no Brave/Chrome.
+Adicione músicas ou importe uma pasta; elas ficam salvas no aparelho (offline).
+
+O QUE TEM
+Biblioteca com capas, playlists, favoritos, busca, letras sincronizadas,
+equalizador, aleatório/repetir, fila, histórico, mais tocadas, rádio online,
+podcasts (RSS) com download offline, tema escuro/claro, mini player, atalhos
+de teclado (espaço, setas, N/P, M), temporizador para dormir, crossfade,
+velocidade, normalizar volume, editar informações, capa automática,
+sincronizar PC/celular por arquivo, Freya recomendando pelo seu gosto,
+karaokê (reduz a voz), converter/cortar para WAV, despertador musical,
+compartilhar e "Estou ouvindo agora" (sua foto + nome da música, para
+qualquer rede social).
+
+SPOTIFY / YOUTUBE MUSIC / DEEZER
+Cada serviço exige a SUA conta. Spotify e YouTube pedem uma chave gratuita
+criada por você; Deezer busca sem conta (prévia de 30s). Música inteira
+dentro do Orion depende das regras do serviço (Spotify completo = Premium);
+quando não der, toca prévia ou abre no serviço. O Orion nunca pede sua senha.
+
+INSTALADORES
+Gerados pelo GitHub Actions (workflow "Build Orion Music"): instalador
+Windows .exe, Mac .dmg, Linux .AppImage/.deb e APK Android.
+Sem assinatura digital: Windows/Mac/Android podem avisar na 1ª abertura.

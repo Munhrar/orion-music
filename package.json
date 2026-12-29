@@ -1,0 +1,33 @@
+{
+  "name": "orion-music",
+  "version": "1.0.0",
+  "description": "Orion Music - player de música leve para Windows, Mac, Linux e Android",
+  "main": "electron/main.js",
+  "author": "Daniel (Munhrar)",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "cap:sync": "cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.0"
+  },
+  "build": {
+    "appId": "br.orion.music",
+    "productName": "Orion Music",
+    "files": ["app/**/*", "electron/**/*", "build/icon.png"],
+    "win": {"target": "nsis", "icon": "build/icon.ico"},
+    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true,
+             "installerIcon": "build/icon.ico", "uninstallerIcon": "build/icon.ico",
+             "shortcutName": "Orion Music"},
+    "mac": {"target": "dmg", "icon": "build/icon.icns", "category": "public.app-category.music"},
+    "linux": {"target": ["AppImage", "deb"], "icon": "build/icon.png", "category": "AudioVideo"}
+  }
+}

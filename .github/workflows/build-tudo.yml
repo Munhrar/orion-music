@@ -1,0 +1,93 @@
+name: Build Orion Music (Windows, Mac, Linux e APK)
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (ex.: v1.0.0)"
+        required: true
+        default: "v1.0.0"
+permissions:
+  contents: write
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            comando: npm run dist:win
+          - os: macos-latest
+            comando: npm run dist:mac
+          - os: ubuntu-latest
+            comando: npm run dist:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Conferir sintaxe do app
+        run: node testes/verificar.js
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+      - name: Gerar instalador
+        run: ${{ matrix.comando }}
+      - name: Guardar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: orion-music-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Conferir sintaxe do app
+        run: node testes/verificar.js
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+      - name: Criar projeto Android (Capacitor)
+        run: |
+          npx cap add android
+          cp -r android-res/mipmap-* android/app/src/main/res/
+          npx cap sync android
+      - name: Gerar APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: orion-music-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+  publicar:
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar instaladores
+        uses: actions/download-artifact@v4
+        with:
+          path: pacotes
+          merge-multiple: true
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: Orion Music ${{ inputs.tag }}
+          body: |
+            Orion Music - player de música leve.
+            Windows: instalador .exe | Mac: .dmg | Linux: .AppImage/.deb | Android: .apk
+            O APK é de teste (debug, sem assinatura de loja): o Android pode pedir permissão para instalar.
+            Instaladores sem assinatura digital: o Windows/Mac pode mostrar aviso na primeira abertura.
+          files: pacotes/*

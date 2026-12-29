@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orion Music</title>
+<link rel="icon" href="icones/orion-64.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1035">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#120a26;color:#f2eefc;display:flex;flex-direction:column}
+body.claro{background:#f4f1fb;color:#221543}
+body.claro aside,body.claro header,body.claro #player,body.claro .cartao{background:#fff;color:#221543}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#1b1035;border-bottom:1px solid #3a2766;flex-wrap:wrap}
+header img.logo{width:40px;height:40px;border-radius:10px}
+header h1{font-size:20px;margin:0}header .versao{font-size:12px;opacity:.75}
+header input[type=search]{flex:1;min-width:160px;padding:9px 12px;border-radius:20px;border:1px solid #4a3480;background:#241447;color:inherit}
+button{background:#3a2766;color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}
+button:hover{background:#4c3485}button.ativo{background:#7c3aed}button:disabled{opacity:.45;cursor:default}
+button.pequeno{padding:5px 9px;font-size:13px;border-radius:8px}
+input,select,textarea{background:#241447;color:#f2eefc;border:1px solid #4a3480;border-radius:9px;padding:8px}
+body.claro input,body.claro select,body.claro textarea{background:#fff;color:#221543}
+#meio{flex:1;display:flex;min-height:0}
+aside{width:205px;background:#170d31;padding:12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+aside button{text-align:left;background:transparent;color:inherit}
+aside button.ativo{background:#7c3aed;color:#fff}
+main{flex:1;overflow:auto;padding:18px}
+.view{display:none}.view.ativa{display:block}
+.view h2{margin:2px 0 12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.cartao{background:#1e1240;border:1px solid #37245f;border-radius:14px;padding:10px}
+.cartao img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#2a1a52}
+.cartao .tit{font-weight:600;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartao .art{font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartao .acoes{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.linha{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px}
+.linha:hover{background:#241447}body.claro .linha:hover{background:#ece5fa}
+.linha img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#2a1a52}
+.linha .info{flex:1;min-width:0}.linha .tit{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linha .art{font-size:13px;opacity:.75}
+.linha.tocando{outline:1px solid #7c3aed}
+.barra-ferramentas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.aviso{font-size:13px;opacity:.8;line-height:1.5}
+#player{background:#1b1035;border-top:1px solid #3a2766;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#player img#capa-atual{width:58px;height:58px;border-radius:10px;object-fit:cover;background:#2a1a52}
+#agora{min-width:150px;max-width:230px}#agora .tit{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#agora .art{font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controles{display:flex;align-items:center;gap:7px}
+.controles button{border-radius:50%;width:42px;height:42px;padding:0;font-size:17px}
+#btn-play{width:52px;height:52px;font-size:21px;background:#7c3aed}
+#progresso-wrap{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;font-size:12px}
+#progresso{flex:1}input[type=range]{accent-color:#8b5cf6}
+.modal-fundo{display:none;position:fixed;inset:0;background:rgba(8,4,20,.72);z-index:50;align-items:center;justify-content:center;padding:16px}
+.modal-fundo.aberto{display:flex}
+.modal{background:#1e1240;color:#f2eefc;border:1px solid #4a3480;border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
+.modal h3{margin-top:0}.modal label{display:block;margin:10px 0 4px;font-size:13px;opacity:.85}
+.modal input,.modal select,.modal textarea{width:100%}
+.eq-banda{display:flex;align-items:center;gap:10px;margin:8px 0}.eq-banda span{width:64px;font-size:13px}.eq-banda input{flex:1}
+#letra-atual{font-size:22px;font-weight:700;text-align:center;margin:18px 0;min-height:32px}
+#letra-lista{text-align:center;line-height:2;opacity:.85;max-height:46vh;overflow:auto}
+#letra-lista .atual{color:#c4b5fd;font-weight:700;opacity:1}
+.freya-cab{display:flex;gap:12px;align-items:center}.freya-cab img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+#freya-resposta{background:#241447;border-radius:12px;padding:12px;white-space:pre-wrap;line-height:1.55;margin-top:12px;min-height:60px}
+body.claro #freya-resposta{background:#ece5fa}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;padding:10px 18px;border-radius:22px;display:none;z-index:99;max-width:92vw;text-align:center}
+body.mini aside,body.mini header .versao{display:none}
+body.mini main{display:none}
+@media(max-width:760px){aside{width:64px;padding:8px}aside button{font-size:0;text-align:center}aside button::first-letter{font-size:19px}#agora{max-width:130px}}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="icones/orion-64.png" alt="Orion Music">
+  <div><h1>Orion Music</h1><div class="versao">versão 1.0.0 · Windows, Mac, Linux e Android</div></div>
+  <input type="search" id="busca" placeholder="Buscar música, artista ou álbum..." aria-label="Buscar">
+  <button id="btn-importar">Adicionar músicas</button>
+  <button id="btn-pasta">Importar pasta</button>
+  <button id="btn-tema" title="Tema claro/escuro">Tema</button>
+  <button id="btn-mini" title="Mini player">Mini player</button>
+</header>
+<div id="meio">
+<aside id="menu">
+  <button data-view="biblioteca" class="ativo">🎵 Biblioteca</button>
+  <button data-view="favoritos">⭐ Favoritos</button>
+  <button data-view="playlists">📃 Playlists</button>
+  <button data-view="fila">⏭️ Fila</button>
+  <button data-view="historico">🕘 Histórico</button>
+  <button data-view="mais">🔥 Mais tocadas</button>
+  <button data-view="radio">📻 Rádio online</button>
+  <button data-view="podcasts">🎙️ Podcasts</button>
+  <button data-view="letras">🎤 Letras</button>
+  <button data-view="ferramentas">🛠️ Ferramentas</button>
+  <button data-view="integracoes">🔗 Spotify e outros</button>
+  <button data-view="ouvindo">📸 Estou ouvindo agora</button>
+  <button data-view="freya">💜 Freya recomenda</button>
+</aside>
+<main>
+  <section class="view ativa" id="view-biblioteca">
+    <h2>Biblioteca</h2>
+    <div class="barra-ferramentas">
+      <button id="btn-tocar-tudo">▶ Tocar tudo</button>
+      <button id="btn-aleatorio-tudo">🔀 Aleatório</button>
+      <label>Mostrar <select id="modo-lista"><option value="grade">capas</option><option value="lista">lista</option></select></label>
+      <span class="aviso" id="resumo-biblioteca"></span>
+    </div>
+    <p class="aviso">Arraste arquivos de música para cá ou use “Adicionar músicas” / “Importar pasta”. As músicas ficam salvas neste aparelho para ouvir offline.</p>
+    <div id="lista-biblioteca"></div>
+  </section>
+  <section class="view" id="view-favoritos"><h2>Favoritos</h2><div id="lista-favoritos"></div></section>
+  <section class="view" id="view-playlists">
+    <h2>Playlists</h2>
+    <div class="barra-ferramentas"><button id="btn-nova-playlist">Nova playlist</button>
+    <button id="btn-exportar-m3u">Exportar playlist aberta (.m3u)</button></div>
+    <div id="lista-playlists"></div><div id="playlist-aberta"></div>
+  </section>
+  <section class="view" id="view-fila"><h2>Fila de reprodução</h2>
+    <div class="barra-ferramentas"><button id="btn-limpar-fila">Limpar fila</button></div>
+    <div id="lista-fila"></div></section>
+  <section class="view" id="view-historico"><h2>Histórico</h2><div id="lista-historico"></div></section>
+  <section class="view" id="view-mais"><h2>Mais tocadas</h2><div id="lista-mais"></div></section>
+  <section class="view" id="view-radio">
+    <h2>Rádio online</h2>
+    <div class="barra-ferramentas">
+      <input id="radio-nome" placeholder="Nome da rádio" size="18">
+      <input id="radio-url" placeholder="Endereço do stream (https://...)" size="34">
+      <button id="btn-add-radio">Adicionar rádio</button>
+    </div>
+    <div id="lista-radio"></div>
+    <p class="aviso">Rádios de exemplo são streams públicos. Em streams online, equalizador e karaokê podem não atuar (limitação do navegador com áudio de outro site).</p>
+  </section>
+  <section class="view" id="view-podcasts">
+    <h2>Podcasts</h2>
+    <div class="barra-ferramentas">
+      <input id="podcast-url" placeholder="Endereço RSS do podcast (https://...)" size="42">
+      <button id="btn-add-podcast">Carregar podcast</button>
+    </div>
+    <div id="lista-podcasts"></div><div id="episodios"></div>
+    <p class="aviso">Se o site do podcast bloquear a leitura direta, o Orion avisa. Episódios baixados ficam na biblioteca, para ouvir offline.</p>
+  </section>
+  <section class="view" id="view-letras">
+    <h2>Letras sincronizadas</h2>
+    <div class="barra-ferramentas">
+      <button id="btn-buscar-letra">Buscar letra da música atual</button>
+      <button id="btn-carregar-lrc">Carregar arquivo .lrc</button>
+      <input type="file" id="arquivo-lrc" accept=".lrc,.txt" hidden>
+    </div>
+    <div id="letra-atual">Toque uma música e busque a letra.</div>
+    <div id="letra-lista"></div>
+  </section>
+  <section class="view" id="view-ferramentas">
+    <h2>Ferramentas</h2>
+    <div class="cartao" style="margin-bottom:14px">
+      <h3>Som</h3>
+      <div class="barra-ferramentas">
+        <button id="btn-eq">🎚️ Equalizador</button>
+        <button id="btn-karaoke">🎤 Karaokê (tirar a voz)</button>
+        <label><input type="checkbox" id="chk-normalizar"> Normalizar volume</label>
+        <label>Crossfade (segundos) <input type="number" id="num-crossfade" min="0" max="12" step="1" style="width:64px"></label>
+        <label>Velocidade <select id="sel-velocidade">
+          <option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option>
+        </select></label>
+      </div>
+      <p class="aviso">Karaokê reduz a voz central da gravação; funciona melhor em músicas estéreo com voz no meio. Não é perfeito em toda música.</p>
+    </div>
+    <div class="cartao" style="margin-bottom:14px">
+      <h3>Converter e cortar</h3>
+      <div class="barra-ferramentas">
+        <input type="file" id="arquivo-converter" accept="audio/*">
+        <label>Início (seg) <input type="number" id="corte-inicio" min="0" value="0" style="width:76px"></label>
+        <label>Fim (seg, 0 = até o fim) <input type="number" id="corte-fim" min="0" value="0" style="width:76px"></label>
+        <button id="btn-converter">Converter / cortar e baixar (.wav)</button>
+      </div>
+      <p class="aviso">Converte qualquer formato que o navegador lê (MP3, OGG, M4A, FLAC...) para WAV, já cortando o trecho se você preencher início/fim. Sem enviar nada para a internet.</p>
+    </div>
+    <div class="cartao" style="margin-bottom:14px">
+      <h3>Temporizador e despertador</h3>
+      <div class="barra-ferramentas">
+        <label>Dormir em <select id="sel-dormir"><option value="0">desligado</option><option>5</option><option>15</option><option>30</option><option>60</option></select> min</label>
+        <label>Despertador <input type="time" id="hora-despertador"></label>
+        <button id="btn-despertador">Ativar despertador</button>
+        <span class="aviso" id="estado-despertador"></span>
+      </div>
+      <p class="aviso">O despertador toca um favorito (ou a primeira música) com o Orion aberto. Deixe o aparelho ligado e o volume audível.</p>
+    </div>
+    <div class="cartao">
+      <h3>Sincronizar PC e celular</h3>
+      <div class="barra-ferramentas">
+        <button id="btn-exportar-sync">Exportar biblioteca (playlists, favoritos, histórico)</button>
+        <button id="btn-importar-sync">Importar biblioteca</button>
+        <input type="file" id="arquivo-sync" accept=".json" hidden>
+      </div>
+      <p class="aviso">Gera um arquivo pequeno para levar suas playlists/favoritos/histórico ao outro aparelho (por nuvem, cabo ou mensagem). Os arquivos de música em si não vão nesse arquivo.</p>
+    </div>
+  </section>
+  <section class="view" id="view-integracoes">
+    <h2>Spotify, YouTube Music e Deezer</h2>
+    <p class="aviso">Cada serviço exige a <b>sua própria conta</b> (e, no Spotify/YouTube, uma chave gratuita criada por você no site do serviço). O Orion não guarda sua senha: a entrada é feita na página oficial do serviço. Tocar a música inteira dentro do Orion depende das regras de cada serviço (ex.: Spotify completo exige Premium); quando não der, o Orion toca a prévia de 30s ou abre no serviço.</p>
+    <div class="cartao" style="margin-bottom:14px">
+      <h3>Spotify</h3>
+      <div class="barra-ferramentas">
+        <input id="spotify-client" placeholder="Seu Client ID do Spotify" size="34">
+        <button id="btn-spotify-conectar">Conectar minha conta</button>
+        <span class="aviso" id="spotify-estado"></span>
+      </div>
+      <div class="barra-ferramentas">
+        <input id="spotify-busca" placeholder="Buscar no Spotify" size="30">
+        <button id="btn-spotify-buscar">Buscar</button>
+      </div>
+      <div id="spotify-resultados"></div>
+    </div>
+    <div class="cartao" style="margin-bottom:14px">
+      <h3>Deezer</h3>
+      <div class="barra-ferramentas">
+        <input id="deezer-app" placeholder="Seu App ID do Deezer (opcional p/ conta)" size="34">
+        <button id="btn-deezer-conectar">Conectar minha conta</button>
+      </div>
+      <div class="barra-ferramentas">
+        <input id="deezer-busca" placeholder="Buscar no Deezer" size="30">
+        <button id="btn-deezer-buscar">Buscar</button>
+      </div>
+      <div id="deezer-resultados"></div>
+      <p class="aviso">A busca do Deezer funciona sem conta e toca a prévia de 30s; a música inteira abre no Deezer.</p>
+    </div>
+    <div class="cartao">
+      <h3>YouTube Music / YouTube</h3>
+      <div class="barra-ferramentas">
+        <input id="youtube-key" placeholder="Sua chave da API do YouTube" size="34">
+        <input id="youtube-busca" placeholder="Buscar música" size="26">
+        <button id="btn-youtube-buscar">Buscar</button>
+      </div>
+      <div id="youtube-resultados"></div><div id="youtube-player"></div>
+      <p class="aviso">Com a sua chave, a busca aparece aqui e o vídeo toca embutido. Sem chave, use o botão para abrir a busca no YouTube Music.</p>
+      <button id="btn-ytmusic-abrir">Abrir YouTube Music</button>
+    </div>
+  </section>
+  <section class="view" id="view-ouvindo">
+    <h2>📸 Estou ouvindo agora</h2>
+    <p class="aviso">Escolha sua foto, e o Orion monta a imagem com a capa e o nome da música para publicar em qualquer rede social.</p>
+    <div class="barra-ferramentas">
+      <button id="btn-foto-usuario">Escolher minha foto</button>
+      <input type="file" id="arquivo-foto" accept="image/*" hidden>
+      <button id="btn-gerar-ouvindo">Gerar imagem</button>
+      <button id="btn-baixar-ouvindo">Baixar imagem</button>
+      <button id="btn-compartilhar-ouvindo">Compartilhar</button>
+    </div>
+    <canvas id="canvas-ouvindo" width="1080" height="1080" style="width:min(420px,90vw);border-radius:16px;background:#241447"></canvas>
+    <div class="barra-ferramentas" style="margin-top:12px">
+      <button data-rede="whatsapp">WhatsApp</button>
+      <button data-rede="facebook">Facebook</button>
+      <button data-rede="x">X (Twitter)</button>
+      <button data-rede="telegram">Telegram</button>
+      <button data-rede="instagram">Instagram</button>
+    </div>
+    <p class="aviso">WhatsApp/Facebook/X/Telegram abrem com o texto pronto. O Instagram não aceita postagem por link: baixe a imagem e poste no aplicativo (o botão abre o Instagram).</p>
+  </section>
+  <section class="view" id="view-freya">
+    <div class="freya-cab"><img src="icones/freya-256.png" alt="Freya">
+      <div><h2 style="margin:0">Freya recomenda</h2><div class="aviso">Pelo seu gosto: favoritos, mais tocadas e artistas que você mais ouve.</div></div>
+    </div>
+    <div class="barra-ferramentas" style="margin-top:14px"><button id="btn-freya-recomendar">Recomendar para mim</button>
+    <button id="btn-freya-playlist">Montar playlist do meu gosto</button></div>
+    <div id="freya-lista"></div>
+    <h3>Perguntar à Freya</h3>
+    <div class="barra-ferramentas">
+      <input id="freya-pergunta" placeholder="Ex.: o que eu mais ouço? monte algo para treinar" size="44">
+      <button id="btn-freya-perguntar">Perguntar</button>
+    </div>
+    <div class="barra-ferramentas">
+      <input id="ollama-url" placeholder="Ollama local (opcional): http://127.0.0.1:11434" size="38">
+      <input id="ollama-modelo" placeholder="modelo" size="16">
+    </div>
+    <p class="aviso">Sem Ollama, a Freya responde com base na sua biblioteca, neste aparelho. Com o seu Ollama ligado, ela conversa de verdade.</p>
+    <div id="freya-resposta">Oi, Daniel. Adicione músicas e toque algumas; eu aprendo seu gosto e recomendo daqui.</div>
+  </section>
+</main>
+</div>
+<footer id="player">
+  <img id="capa-atual" src="icones/orion-128.png" alt="Capa">
+  <div id="agora"><div class="tit" id="agora-titulo">Nenhuma música</div><div class="art" id="agora-artista">Adicione músicas para começar</div></div>
+  <div class="controles">
+    <button id="btn-aleatorio" title="Aleatório">🔀</button>
+    <button id="btn-anterior" title="Anterior">⏮</button>
+    <button id="btn-play" title="Tocar/pausar (espaço)">▶</button>
+    <button id="btn-proxima" title="Próxima">⏭</button>
+    <button id="btn-repetir" title="Repetir">🔁</button>
+    <button id="btn-favorito-atual" title="Favoritar">⭐</button>
+  </div>
+  <div id="progresso-wrap"><span id="tempo-atual">0:00</span>
+    <input type="range" id="progresso" min="0" max="1000" value="0"><span id="tempo-total">0:00</span></div>
+  <label title="Volume">🔊 <input type="range" id="volume" min="0" max="100" value="90" style="width:90px"></label>
+  <button class="pequeno" id="btn-eq2">Equalizador</button>
+  <button class="pequeno" id="btn-ouvindo-rapido">📸 Estou ouvindo</button>
+</footer>
+<input type="file" id="arquivos-musica" accept="audio/*,.mp3,.ogg,.m4a,.flac,.wav,.opus,.aac" multiple hidden>
+<input type="file" id="arquivos-pasta" webkitdirectory hidden>
+<div class="modal-fundo" id="modal-fundo"><div class="modal" id="modal-caixa"></div></div>
+<div id="toast"></div>
+<audio id="audio-a" preload="auto"></audio>
+<audio id="audio-b" preload="auto"></audio>
+<audio id="audio-stream" preload="auto"></audio>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3400);}
+function fmt(s){if(!isFinite(s)||s<0)return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
+const cfg=JSON.parse(localStorage.getItem('orion-music-cfg')||'{}');
+function salvarCfg(){localStorage.setItem('orion-music-cfg',JSON.stringify(cfg));}
+let faixas=[];            // {id,titulo,artista,album,capa,fav,plays,ultima,url?,remota?,blob?}
+let playlists=JSON.parse(localStorage.getItem('orion-music-playlists')||'[]');
+let historico=JSON.parse(localStorage.getItem('orion-music-historico')||'[]');
+let fila=[], atual=null, ordemAtual=[], indiceAtual=-1;
+let aleatorio=!!cfg.aleatorio, repetir=cfg.repetir||'nao'; // nao|tudo|uma
+let radios=JSON.parse(localStorage.getItem('orion-music-radios')||'null')||[
+ {nome:'SomaFM Groove Salad (ambiente)',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
+ {nome:'SomaFM Drone Zone (calma)',url:'https://ice1.somafm.com/dronezone-128-mp3'},
+ {nome:'SomaFM Lush (vocal suave)',url:'https://ice1.somafm.com/lush-128-mp3'},
+ {nome:'SomaFM Secret Agent (lounge)',url:'https://ice1.somafm.com/secretagent-128-mp3'}];
+let podcasts=JSON.parse(localStorage.getItem('orion-music-podcasts')||'[]');
+let playlistAberta=null, letraLinhas=[], despertador=null, dormirTimer=null;
+/* ---------- IndexedDB: músicas salvas no aparelho (offline) ---------- */
+let db=null;
+function abrirDB(){return new Promise((res,rej)=>{const r=indexedDB.open('orion-music',1);
+ r.onupgradeneeded=()=>{r.result.createObjectStore('faixas',{keyPath:'id'});};
+ r.onsuccess=()=>{db=r.result;res();};r.onerror=()=>rej(r.error);});}
+function dbTx(modo,fn){return new Promise((res,rej)=>{const tx=db.transaction('faixas',modo);
+ const st=tx.objectStore('faixas');const out=fn(st);tx.oncomplete=()=>res(out&&out.result);
+ tx.onerror=()=>rej(tx.error);});}
+async function dbSalvar(f){if(!db)return;const copia={...f};delete copia.blobUrl;
+ await dbTx('readwrite',st=>st.put(copia));}
+async function dbApagar(id){if(db)await dbTx('readwrite',st=>st.delete(id));}
+async function dbCarregar(){if(!db)return[];return new Promise(res=>{const out=[];
+ const cur=db.transaction('faixas').objectStore('faixas').openCursor();
+ cur.onsuccess=e=>{const c=e.target.result;if(c){out.push(c.value);c.continue();}else res(out);};
+ cur.onerror=()=>res(out);});}
+/* ---------- Motor de áudio: equalizador, karaokê, normalizar, crossfade ---------- */
+const elA=$('audio-a'),elB=$('audio-b'),elS=$('audio-stream');
+let ctx=null,ganhoA=null,ganhoB=null,eqNos=[],master=null,compressor=null,karaokeLigado=false;
+let elLocalAtivo=elA, crossfadeFeitoPara=null;
+function montarGrafo(){
+ if(ctx)return;
+ ctx=new (window.AudioContext||window.webkitAudioContext)();
+ ganhoA=ctx.createGain();ganhoB=ctx.createGain();
+ ctx.createMediaElementSource(elA).connect(ganhoA);
+ ctx.createMediaElementSource(elB).connect(ganhoB);
+ const freqs=[60,230,910,3600,14000];
+ eqNos=freqs.map((f,i)=>{const n=ctx.createBiquadFilter();
+   n.type=i===0?'lowshelf':(i===freqs.length-1?'highshelf':'peaking');n.frequency.value=f;
+   n.gain.value=(cfg.eq&&cfg.eq[i])||0;return n;});
+ compressor=ctx.createDynamicsCompressor();
+ compressor.threshold.value=cfg.normalizar?-24:0;compressor.ratio.value=cfg.normalizar?8:1;
+ master=ctx.createGain();master.gain.value=(cfg.volume??90)/100;
+ ganhoA.connect(eqNos[0]);ganhoB.connect(eqNos[0]);
+ for(let i=0;i<eqNos.length-1;i++)eqNos[i].connect(eqNos[i+1]);
+ eqNos[eqNos.length-1].connect(compressor);compressor.connect(master);master.connect(ctx.destination);
+}
+function aplicarKaraoke(){
+ if(!ctx)return;
+ const saida=eqNos[eqNos.length-1];
+ try{saida.disconnect();}catch(e){}
+ if(!karaokeLigado){saida.connect(compressor);return;}
+ const div=ctx.createChannelSplitter(2),junta=ctx.createChannelMerger(2);
+ const gL=ctx.createGain(),gR=ctx.createGain();gL.gain.value=1;gR.gain.value=-1;
+ saida.connect(div);div.connect(gL,0);div.connect(gR,1);
+ gL.connect(junta,0,0);gR.connect(junta,0,0);gL.connect(junta,0,1);gR.connect(junta,0,1);
+ junta.connect(compressor);
+}
+function elAtual(){return atual&&atual.remota?elS:elLocalAtivo;}
+function fonteDaFaixa(f){
+ if(f.url)return f.url;
+ if(!f.blobUrl&&f.blob)f.blobUrl=URL.createObjectURL(f.blob);
+ return f.blobUrl;
+}
+function tocarFaixa(f,lista,indice,opcoes={}){
+ if(!f)return;
+ atual=f;if(lista){ordemAtual=lista;indiceAtual=indice;}
+ f.plays=(f.plays||0)+1;f.ultima=Date.now();
+ historico=[f.id,...historico.filter(x=>x!==f.id)].slice(0,100);
+ localStorage.setItem('orion-music-historico',JSON.stringify(historico));
+ if(!f.remota)dbSalvar(f);
+ crossfadeFeitoPara=null;
+ const xf=opcoes.crossfade&&!f.remota&&(cfg.crossfade||0)>0;
+ if(f.remota){
+   elA.pause();elB.pause();elS.src=fonteDaFaixa(f);elS.playbackRate=cfg.velocidade||1;
+   elS.volume=(cfg.volume??90)/100;elS.play().catch(e=>toast('Não consegui tocar: '+e.message));
+ }else{
+   elS.pause();montarGrafo();if(ctx.state==='suspended')ctx.resume();
+   const destino=xf?(elLocalAtivo===elA?elB:elA):elLocalAtivo;
+   const gDest=destino===elA?ganhoA:ganhoB, gOrig=elLocalAtivo===elA?ganhoA:ganhoB;
+   destino.src=fonteDaFaixa(f);destino.playbackRate=cfg.velocidade||1;destino.preservesPitch=true;
+   if(xf){const t=ctx.currentTime,dur=cfg.crossfade;
+     gDest.gain.cancelScheduledValues(t);gDest.gain.setValueAtTime(0,t);
+     gDest.gain.linearRampToValueAtTime(1,t+dur);
+     gOrig.gain.cancelScheduledValues(t);gOrig.gain.setValueAtTime(gOrig.gain.value,t);
+     gOrig.gain.linearRampToValueAtTime(0,t+dur);
+     const antigo=elLocalAtivo;setTimeout(()=>{antigo.pause();gOrig.gain.value=1;},dur*1000+150);
+   }else{gDest.gain.value=1;const outro=destino===elA?elB:elA;outro.pause();}
+   elLocalAtivo=destino;
+   destino.play().catch(e=>toast('Não consegui tocar: '+e.message));
+ }
+ atualizarPlayer();renderTudo();
+ if('mediaSession' in navigator){
+   navigator.mediaSession.metadata=new MediaMetadata({title:f.titulo,artist:f.artista||'',
+     album:f.album||'',artwork:f.capa?[{src:f.capa,sizes:'512x512'}]:[]});
+ }
+}
+function proximaFaixa(auto){
+ if(fila.length){const id=fila.shift();renderFila();
+   const f=faixas.find(x=>x.id===id);if(f){tocarFaixa(f,ordemAtual,indiceAtual,{crossfade:auto});return;}}
+ if(!ordemAtual.length)return;
+ if(auto&&repetir==='uma'&&atual){elAtual().currentTime=0;elAtual().play();return;}
+ let i;
+ if(aleatorio&&ordemAtual.length>1){do{i=Math.floor(Math.random()*ordemAtual.length);}while(i===indiceAtual);}
+ else i=indiceAtual+1;
+ if(i>=ordemAtual.length){if(auto&&repetir!=='tudo'){atualizarPlayer();return;}i=0;}
+ tocarFaixa(ordemAtual[i],ordemAtual,i,{crossfade:auto});
+}
+function faixaAnterior(){
+ const el=elAtual();if(el.currentTime>4){el.currentTime=0;return;}
+ if(!ordemAtual.length)return;
+ const i=(indiceAtual-1+ordemAtual.length)%ordemAtual.length;
+ tocarFaixa(ordemAtual[i],ordemAtual,i);
+}
+function atualizarPlayer(){
+ const el=elAtual(),tocando=atual&&!el.paused;
+ $('btn-play').textContent=tocando?'⏸':'▶';
+ $('agora-titulo').textContent=atual?atual.titulo:'Nenhuma música';
+ $('agora-artista').textContent=atual?(atual.artista||'Artista desconhecido'):'Adicione músicas para começar';
+ $('capa-atual').src=atual&&atual.capa?atual.capa:'icones/orion-128.png';
+ $('btn-aleatorio').classList.toggle('ativo',aleatorio);
+ $('btn-repetir').classList.toggle('ativo',repetir!=='nao');
+ $('btn-repetir').textContent=repetir==='uma'?'🔂':'🔁';
+ $('btn-favorito-atual').classList.toggle('ativo',!!(atual&&atual.fav));
+ document.title=atual?(tocando?'▶ ':'')+atual.titulo+' · Orion Music':'Orion Music';
+}
+[elA,elB,elS].forEach(el=>{
+ el.addEventListener('play',atualizarPlayer);el.addEventListener('pause',atualizarPlayer);
+ el.addEventListener('loadedmetadata',()=>{if(el===elAtual())$('tempo-total').textContent=fmt(el.duration);});
+ el.addEventListener('timeupdate',()=>{
+   if(el!==elAtual())return;
+   if(isFinite(el.duration)&&el.duration>0)$('progresso').value=Math.round(el.currentTime/el.duration*1000);
+   $('tempo-atual').textContent=fmt(el.currentTime);
+   sincronizarLetra(el.currentTime);
+   const xf=cfg.crossfade||0;
+   if(xf>0&&atual&&!atual.remota&&isFinite(el.duration)&&el.duration-el.currentTime<=xf
+      &&el.duration>xf+2&&crossfadeFeitoPara!==atual.id&&repetir!=='uma'){
+     crossfadeFeitoPara=atual.id;proximaFaixa(true);
+   }
+ });
+ el.addEventListener('ended',()=>{if(el===elAtual())proximaFaixa(true);});
+ el.addEventListener('error',()=>{if(el===elAtual()&&atual)toast('Erro ao tocar “'+atual.titulo+'”. O arquivo ou stream pode estar indisponível.');});
+});
+/* ---------- Importar músicas + capa/informações automáticas (ID3) ---------- */
+function capaGerada(titulo){
+ const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');
+ let h=0;for(const ch of titulo)h=(h*31+ch.charCodeAt(0))%360;
+ const grad=g.createLinearGradient(0,0,300,300);
+ grad.addColorStop(0,'hsl('+h+',70%,32%)');grad.addColorStop(1,'hsl('+((h+70)%360)+',75%,18%)');
+ g.fillStyle=grad;g.fillRect(0,0,300,300);g.fillStyle='rgba(255,255,255,.92)';
+ g.font='bold 130px system-ui';g.textAlign='center';g.textBaseline='middle';
+ g.fillText((titulo.trim()[0]||'♪').toUpperCase(),150,158);
+ return c.toDataURL('image/png');
+}
+async function lerID3(arquivo){
+ try{
+  const buf=new Uint8Array(await arquivo.slice(0,2*1024*1024).arrayBuffer());
+  if(buf[0]!==0x49||buf[1]!==0x44||buf[2]!==0x33)return{};
+  const ver=buf[3];let pos=10;const fim=10+((buf[6]&127)<<21|(buf[7]&127)<<14|(buf[8]&127)<<7|(buf[9]&127));
+  const out={};
+  const texto=(b)=>{const enc=b[0];const dados=b.slice(1);
+    if(enc===1)return new TextDecoder('utf-16').decode(dados).replace(/\0.*$/s,'');
+    if(enc===3)return new TextDecoder('utf-8').decode(dados).replace(/\0.*$/s,'');
+    return new TextDecoder('iso-8859-1').decode(dados).replace(/\0.*$/s,'');};
+  while(pos+10<=Math.min(fim,buf.length)){
+    const id=String.fromCharCode(...buf.slice(pos,pos+4));
+    if(!/^[A-Z0-9]{4}$/.test(id))break;
+    const tam=ver>=4?((buf[pos+4]&127)<<21|(buf[pos+5]&127)<<14|(buf[pos+6]&127)<<7|(buf[pos+7]&127))
+                    :(buf[pos+4]<<24|buf[pos+5]<<16|buf[pos+6]<<8|buf[pos+7]);
+    const corpo=buf.slice(pos+10,pos+10+tam);
+    if(id==='TIT2')out.titulo=texto(corpo);
+    else if(id==='TPE1')out.artista=texto(corpo);
+    else if(id==='TALB')out.album=texto(corpo);
+    else if(id==='APIC'&&corpo.length>10){
+      let p=1;while(p<corpo.length&&corpo[p]!==0)p++;p++;p++; // mime + tipo
+      const enc=corpo[0];
+      if(enc===1||enc===2){while(p+1<corpo.length&&!(corpo[p]===0&&corpo[p+1]===0))p+=2;p+=2;}
+      else{while(p<corpo.length&&corpo[p]!==0)p++;p++;}
+      const img=corpo.slice(p);let bin='';img.forEach(b=>bin+=String.fromCharCode(b));
+      const mime=new TextDecoder('iso-8859-1').decode(corpo.slice(1,corpo.indexOf(0,1)))||'image/jpeg';
+      out.capa='data:'+mime+';base64,'+btoa(bin);
+    }
+    pos+=10+tam;
+  }
+  return out;
+ }catch(e){return{};}
+}
+async function importarArquivos(lista){
+ const audios=[...lista].filter(f=>f.type.startsWith('audio')||/\.(mp3|ogg|m4a|flac|wav|opus|aac|wma)$/i.test(f.name));
+ if(!audios.length){toast('Nenhum arquivo de música encontrado.');return;}
+ toast('Adicionando '+audios.length+' música(s)...');
+ for(const arq of audios){
+   const meta=await lerID3(arq);
+   const nomeLimpo=arq.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
+   const partes=nomeLimpo.split(' - ');
+   const titulo=meta.titulo||(partes.length>1?partes.slice(1).join(' - '):nomeLimpo);
+   const f={id:uid(),titulo,artista:meta.artista||(partes.length>1?partes[0]:''),
+     album:meta.album||'',capa:meta.capa||capaGerada(titulo),fav:false,plays:0,blob:arq};
+   faixas.push(f);await dbSalvar(f);
+ }
+ renderTudo();toast(audios.length+' música(s) na biblioteca, salvas para ouvir offline.');
+}
+/* ---------- Listas ---------- */
+function botoesFaixa(f){
+ return '<button class="pequeno" data-acao="tocar" data-id="'+f.id+'" title="Tocar">▶</button>'
+ +'<button class="pequeno" data-acao="fav" data-id="'+f.id+'" title="Favorito">'+(f.fav?'⭐':'☆')+'</button>'
+ +'<button class="pequeno" data-acao="fila" data-id="'+f.id+'" title="Adicionar à fila">⏭</button>'
+ +'<button class="pequeno" data-acao="playlist" data-id="'+f.id+'" title="Adicionar a playlist">📃</button>'
+ +'<button class="pequeno" data-acao="editar" data-id="'+f.id+'" title="Editar informações">✏️</button>'
+ +(f.remota&&f.url?'<button class="pequeno" data-acao="baixar" data-id="'+f.id+'" title="Baixar p/ offline">⬇</button>':'')
+ +'<button class="pequeno" data-acao="remover" data-id="'+f.id+'" title="Remover">🗑</button>';
+}
+function renderLista(el,lista,grade){
+ if(!lista.length){el.innerHTML='<p class="aviso">Nada aqui ainda.</p>';return;}
+ if(grade){el.innerHTML='<div class="grade">'+lista.map(f=>
+   '<div class="cartao"><img src="'+esc(f.capa||'icones/orion-128.png')+'" alt="">'
+   +'<div class="tit" title="'+esc(f.titulo)+'">'+esc(f.titulo)+'</div>'
+   +'<div class="art">'+esc(f.artista||'Artista desconhecido')+(f.plays?' · '+f.plays+'x':'')+'</div>'
+   +'<div class="acoes">'+botoesFaixa(f)+'</div></div>').join('')+'</div>';}
+ else{el.innerHTML=lista.map(f=>
+   '<div class="linha'+(atual&&atual.id===f.id?' tocando':'')+'"><img src="'+esc(f.capa||'icones/orion-128.png')+'" alt="">'
+   +'<div class="info"><div class="tit">'+esc(f.titulo)+'</div><div class="art">'
+   +esc(f.artista||'Artista desconhecido')+(f.album?' · '+esc(f.album):'')+(f.plays?' · tocada '+f.plays+'x':'')+'</div></div>'
+   +botoesFaixa(f)+'</div>').join('');}
+}
+function filtradas(){
+ const q=$('busca').value.trim().toLowerCase();
+ if(!q)return faixas;
+ return faixas.filter(f=>(f.titulo+' '+(f.artista||'')+' '+(f.album||'')).toLowerCase().includes(q));
+}
+function renderTudo(){
+ const grade=$('modo-lista').value==='grade';
+ renderLista($('lista-biblioteca'),filtradas(),grade);
+ renderLista($('lista-favoritos'),faixas.filter(f=>f.fav),grade);
+ renderLista($('lista-historico'),historico.map(id=>faixas.find(f=>f.id===id)).filter(Boolean),false);
+ renderLista($('lista-mais'),[...faixas].filter(f=>f.plays>0).sort((a,b)=>b.plays-a.plays).slice(0,50),false);
+ $('resumo-biblioteca').textContent=faixas.length+' música(s) · '+faixas.filter(f=>f.fav).length+' favorito(s)';
+ renderPlaylists();renderFila();renderRadios();renderPodcasts();atualizarPlayer();
+}
+function renderFila(){
+ renderLista($('lista-fila'),fila.map(id=>faixas.find(f=>f.id===id)).filter(Boolean),false);
+}
+function salvarPlaylists(){localStorage.setItem('orion-music-playlists',JSON.stringify(playlists));}
+function renderPlaylists(){
+ $('lista-playlists').innerHTML=playlists.length?playlists.map(p=>
+  '<div class="linha"><div class="info"><div class="tit">📃 '+esc(p.nome)+'</div>'
+  +'<div class="art">'+p.faixas.length+' música(s)</div></div>'
+  +'<button class="pequeno" data-playlist-tocar="'+p.id+'">▶ Tocar</button>'
+  +'<button class="pequeno" data-playlist-abrir="'+p.id+'">Abrir</button>'
+  +'<button class="pequeno" data-playlist-apagar="'+p.id+'">🗑</button></div>').join('')
+  :'<p class="aviso">Nenhuma playlist ainda. Crie uma e adicione músicas pelo botão 📃.</p>';
+ if(playlistAberta){
+   const p=playlists.find(x=>x.id===playlistAberta);
+   $('playlist-aberta').innerHTML=p?'<h3>'+esc(p.nome)+'</h3><div id="playlist-faixas"></div>':'';
+   if(p)renderLista($('playlist-faixas'),p.faixas.map(id=>faixas.find(f=>f.id===id)).filter(Boolean),false);
+ }else $('playlist-aberta').innerHTML='';
+}
+function renderRadios(){
+ $('lista-radio').innerHTML=radios.map((r,i)=>
+  '<div class="linha"><img src="icones/orion-128.png" alt=""><div class="info"><div class="tit">📻 '+esc(r.nome)+'</div>'
+  +'<div class="art">'+esc(r.url)+'</div></div>'
+  +'<button class="pequeno" data-radio="'+i+'">▶ Ouvir</button>'
+  +'<button class="pequeno" data-radio-apagar="'+i+'">🗑</button></div>').join('');
+}
+function renderPodcasts(){
+ $('lista-podcasts').innerHTML=podcasts.length?podcasts.map((p,i)=>
+  '<div class="linha"><div class="info"><div class="tit">🎙️ '+esc(p.nome)+'</div><div class="art">'+esc(p.url)+'</div></div>'
+  +'<button class="pequeno" data-podcast="'+i+'">Episódios</button>'
+  +'<button class="pequeno" data-podcast-apagar="'+i+'">🗑</button></div>').join('')
+  :'<p class="aviso">Nenhum podcast ainda. Cole o endereço RSS acima.</p>';
+}
+/* ---------- Modal genérico ---------- */
+function abrirModal(html){$('modal-caixa').innerHTML=html;$('modal-fundo').classList.add('aberto');}
+function fecharModal(){$('modal-fundo').classList.remove('aberto');}
+$('modal-fundo').addEventListener('click',e=>{if(e.target.id==='modal-fundo')fecharModal();});
+function modalEQ(){
+ const nomes=['Graves 60Hz','230Hz','Médios 910Hz','3,6kHz','Agudos 14kHz'];
+ const eq=cfg.eq||[0,0,0,0,0];
+ abrirModal('<h3>🎚️ Equalizador</h3>'
+  +'<div class="barra-ferramentas">'
+  +['Normal','Graves fortes','Voz clara','Rock','Eletrônica'].map(p=>'<button class="pequeno" data-preset="'+p+'">'+p+'</button>').join('')
+  +'</div>'
+  +nomes.map((n,i)=>'<div class="eq-banda"><span>'+n+'</span><input type="range" min="-12" max="12" step="1" value="'+eq[i]+'" data-eq="'+i+'"><b id="eqv'+i+'">'+eq[i]+' dB</b></div>').join('')
+  +'<p class="aviso">Vale para músicas do aparelho. Streams online podem não passar pelo equalizador.</p>'
+  +'<button onclick="fecharModal()">Fechar</button>');
+ document.querySelectorAll('[data-eq]').forEach(inp=>inp.addEventListener('input',()=>{
+   cfg.eq=cfg.eq||[0,0,0,0,0];cfg.eq[+inp.dataset.eq]=+inp.value;salvarCfg();
+   $('eqv'+inp.dataset.eq).textContent=inp.value+' dB';
+   if(eqNos[+inp.dataset.eq])eqNos[+inp.dataset.eq].gain.value=+inp.value;
+ }));
+ const presets={'Normal':[0,0,0,0,0],'Graves fortes':[8,5,0,-1,2],'Voz clara':[-2,0,5,5,2],'Rock':[5,3,-1,3,5],'Eletrônica':[7,4,0,3,6]};
+ document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+   cfg.eq=presets[b.dataset.preset].slice();salvarCfg();
+   cfg.eq.forEach((v,i)=>{if(eqNos[i])eqNos[i].gain.value=v;});modalEQ();
+ }));
+}
+function modalEditar(f){
+ abrirModal('<h3>✏️ Editar informações</h3>'
+  +'<label>Título</label><input id="ed-titulo" value="'+esc(f.titulo)+'">'
+  +'<label>Artista</label><input id="ed-artista" value="'+esc(f.artista||'')+'">'
+  +'<label>Álbum</label><input id="ed-album" value="'+esc(f.album||'')+'">'
+  +'<label>Capa (imagem)</label><input type="file" id="ed-capa" accept="image/*">'
+  +'<div class="barra-ferramentas" style="margin-top:14px"><button id="ed-salvar">Salvar</button>'
+  +'<button id="ed-capa-auto">Capa automática</button><button onclick="fecharModal()">Cancelar</button></div>'
+  +'<p class="aviso">As informações ficam salvas no Orion neste aparelho.</p>');
+ $('ed-capa-auto').onclick=()=>{f.capa=capaGerada($('ed-titulo').value||f.titulo);toast('Capa automática gerada. Clique em Salvar.');};
+ $('ed-salvar').onclick=async()=>{
+   f.titulo=$('ed-titulo').value.trim()||f.titulo;f.artista=$('ed-artista').value.trim();f.album=$('ed-album').value.trim();
+   const arq=$('ed-capa').files[0];
+   if(arq)f.capa=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(arq);});
+   await dbSalvar(f);fecharModal();renderTudo();toast('Informações salvas.');
+ };
+}
+function modalPlaylist(f){
+ if(!playlists.length){toast('Crie uma playlist primeiro, na aba Playlists.');return;}
+ abrirModal('<h3>Adicionar “'+esc(f.titulo)+'” a...</h3>'
+  +playlists.map(p=>'<div class="linha"><div class="info"><div class="tit">📃 '+esc(p.nome)+'</div></div>'
+    +'<button class="pequeno" data-add-playlist="'+p.id+'">Adicionar</button></div>').join('')
+  +'<button onclick="fecharModal()" style="margin-top:10px">Cancelar</button>');
+ document.querySelectorAll('[data-add-playlist]').forEach(b=>b.onclick=()=>{
+   const p=playlists.find(x=>x.id===b.dataset.addPlaylist);
+   if(p&&!p.faixas.includes(f.id))p.faixas.push(f.id);
+   salvarPlaylists();fecharModal();renderTudo();toast('Adicionada a “'+p.nome+'”.');
+ });
+}
+async function baixarOffline(f){
+ toast('Baixando para ouvir offline...');
+ try{
+   const r=await fetch(f.url);if(!r.ok)throw new Error('HTTP '+r.status);
+   const blob=await r.blob();
+   const nova={...f,id:uid(),remota:false,url:null,blob};
+   faixas.push(nova);await dbSalvar(nova);renderTudo();
+   toast('Baixada. Está na biblioteca, para ouvir offline.');
+ }catch(e){toast('Não consegui baixar (o site pode bloquear): '+e.message);}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-acao]');if(!b)return;
+ const f=faixas.find(x=>x.id===b.dataset.id);if(!f)return;
+ const acao=b.dataset.acao;
+ if(acao==='tocar'){const lista=filtradas().includes(f)?filtradas():faixas;
+   tocarFaixa(f,lista,lista.indexOf(f));}
+ else if(acao==='fav'){f.fav=!f.fav;await dbSalvar(f);renderTudo();}
+ else if(acao==='fila'){fila.push(f.id);renderFila();toast('Na fila: '+f.titulo);}
+ else if(acao==='playlist')modalPlaylist(f);
+ else if(acao==='editar')modalEditar(f);
+ else if(acao==='baixar')baixarOffline(f);
+ else if(acao==='remover'){
+   if(!confirm('Remover “'+f.titulo+'” do Orion?'))return;
+   faixas=faixas.filter(x=>x.id!==f.id);fila=fila.filter(x=>x.id!==f.id);
+   playlists.forEach(p=>p.faixas=p.faixas.filter(x=>x.id!==f.id));salvarPlaylists();
+   await dbApagar(f.id);renderTudo();toast('Removida.');
+ }
+});
+/* ---------- Controles ---------- */
+$('menu').addEventListener('click',e=>{
+ const b=e.target.closest('[data-view]');if(!b)return;
+ document.querySelectorAll('#menu button').forEach(x=>x.classList.toggle('ativo',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('ativa',v.id==='view-'+b.dataset.view));
+ if(b.dataset.view==='ouvindo')gerarImagemOuvindo();
+ if(b.dataset.view==='freya')recomendarFreya();
+});
+$('busca').addEventListener('input',renderTudo);
+$('modo-lista').addEventListener('change',renderTudo);
+$('btn-importar').onclick=()=>$('arquivos-musica').click();
+$('btn-pasta').onclick=()=>$('arquivos-pasta').click();
+$('arquivos-musica').addEventListener('change',e=>{importarArquivos(e.target.files);e.target.value='';});
+$('arquivos-pasta').addEventListener('change',e=>{importarArquivos(e.target.files);e.target.value='';});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)importarArquivos(e.dataTransfer.files);});
+$('btn-tocar-tudo').onclick=()=>{const l=filtradas();if(l.length)tocarFaixa(l[0],l,0);else toast('Biblioteca vazia.');};
+$('btn-aleatorio-tudo').onclick=()=>{aleatorio=true;cfg.aleatorio=true;salvarCfg();
+ const l=filtradas();if(l.length){const i=Math.floor(Math.random()*l.length);tocarFaixa(l[i],l,i);}else toast('Biblioteca vazia.');};
+$('btn-play').onclick=()=>{
+ if(!atual){const l=filtradas();if(l.length)tocarFaixa(l[0],l,0);else toast('Adicione músicas primeiro.');return;}
+ const el=elAtual();if(el.paused){if(ctx&&ctx.state==='suspended')ctx.resume();el.play();}else el.pause();
+};
+$('btn-proxima').onclick=()=>proximaFaixa(false);
+$('btn-anterior').onclick=faixaAnterior;
+$('btn-aleatorio').onclick=()=>{aleatorio=!aleatorio;cfg.aleatorio=aleatorio;salvarCfg();atualizarPlayer();toast('Aleatório '+(aleatorio?'ligado':'desligado')+'.');};
+$('btn-repetir').onclick=()=>{repetir=repetir==='nao'?'tudo':(repetir==='tudo'?'uma':'nao');cfg.repetir=repetir;salvarCfg();atualizarPlayer();
+ toast(repetir==='nao'?'Repetir desligado.':repetir==='tudo'?'Repetir tudo.':'Repetir esta música.');};
+$('btn-favorito-atual').onclick=async()=>{if(!atual)return;atual.fav=!atual.fav;await dbSalvar(atual);renderTudo();};
+$('progresso').addEventListener('input',e=>{const el=elAtual();
+ if(isFinite(el.duration))el.currentTime=el.duration*(+e.target.value/1000);});
+$('volume').addEventListener('input',e=>{cfg.volume=+e.target.value;salvarCfg();
+ if(master)master.gain.value=cfg.volume/100;elS.volume=cfg.volume/100;});
+$('btn-tema').onclick=()=>{document.body.classList.toggle('claro');
+ cfg.tema=document.body.classList.contains('claro')?'claro':'escuro';salvarCfg();};
+$('btn-mini').onclick=async()=>{
+ document.body.classList.toggle('mini');
+ if(document.body.classList.contains('mini')&&window.documentPictureInPicture){
+   try{const pip=await documentPictureInPicture.requestWindow({width:380,height:150});
+     const estilo=document.createElement('style');
+     estilo.textContent='body{font-family:system-ui;background:#1b1035;color:#fff;margin:0}';
+     pip.document.head.appendChild(estilo);
+     pip.document.body.appendChild($('player'));
+     pip.addEventListener('pagehide',()=>{document.body.appendChild($('player'));document.body.classList.remove('mini');});
+   }catch(e){/* fica mini na própria janela */}
+ }
+};
+document.addEventListener('keydown',e=>{
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if(e.code==='Space'){e.preventDefault();$('btn-play').click();}
+ else if(e.key==='ArrowRight')elAtual().currentTime+=10;
+ else if(e.key==='ArrowLeft')elAtual().currentTime-=10;
+ else if(e.key==='n'||e.key==='N')proximaFaixa(false);
+ else if(e.key==='p'||e.key==='P')faixaAnterior();
+ else if(e.key==='m'||e.key==='M'){const v=$('volume');v.value=+v.value===0?(cfg.volume||90):0;v.dispatchEvent(new Event('input'));}
+});
+if('mediaSession' in navigator){
+ navigator.mediaSession.setActionHandler('play',()=>elAtual().play());
+ navigator.mediaSession.setActionHandler('pause',()=>elAtual().pause());
+ navigator.mediaSession.setActionHandler('nexttrack',()=>proximaFaixa(false));
+ navigator.mediaSession.setActionHandler('previoustrack',faixaAnterior);
+}
+/* playlists / fila */
+$('btn-nova-playlist').onclick=()=>{
+ const nome=prompt('Nome da playlist:');if(!nome)return;
+ playlists.push({id:uid(),nome:nome.trim(),faixas:[]});salvarPlaylists();renderPlaylists();
+ toast('Playlist “'+nome.trim()+'” criada. Adicione músicas pelo botão 📃.');
+};
+$('btn-limpar-fila').onclick=()=>{fila=[];renderFila();};
+$('btn-exportar-m3u').onclick=()=>{
+ const p=playlists.find(x=>x.id===playlistAberta);
+ if(!p){toast('Abra uma playlist primeiro.');return;}
+ const linhas=['#EXTM3U',...p.faixas.map(id=>faixas.find(f=>f.id===id)).filter(Boolean)
+   .map(f=>'#EXTINF:-1,'+(f.artista?f.artista+' - ':'')+f.titulo+'\n'+(f.url||f.titulo+'.mp3'))];
+ baixarBlob(new Blob([linhas.join('\n')],{type:'audio/x-mpegurl'}),p.nome+'.m3u');
+};
+document.addEventListener('click',e=>{
+ const tocar=e.target.closest('[data-playlist-tocar]'),abrir=e.target.closest('[data-playlist-abrir]'),
+       apagar=e.target.closest('[data-playlist-apagar]');
+ if(tocar){const p=playlists.find(x=>x.id===tocar.dataset.playlistTocar);
+   const l=p.faixas.map(id=>faixas.find(f=>f.id===id)).filter(Boolean);
+   if(l.length)tocarFaixa(l[0],l,0);else toast('Playlist vazia.');}
+ if(abrir){playlistAberta=abrir.dataset.playlistAbrir;renderPlaylists();}
+ if(apagar){playlists=playlists.filter(x=>x.id!==apagar.dataset.playlistApagar);
+   if(playlistAberta===apagar.dataset.playlistApagar)playlistAberta=null;
+   salvarPlaylists();renderPlaylists();}
+});
+function baixarBlob(blob,nome){const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+/* ---------- Rádio e podcasts ---------- */
+$('btn-add-radio').onclick=()=>{
+ const nome=$('radio-nome').value.trim(),url=$('radio-url').value.trim();
+ if(!nome||!/^https?:\/\//.test(url)){toast('Preencha nome e endereço válido da rádio.');return;}
+ radios.push({nome,url});localStorage.setItem('orion-music-radios',JSON.stringify(radios));
+ $('radio-nome').value=$('radio-url').value='';renderRadios();toast('Rádio adicionada.');
+};
+document.addEventListener('click',e=>{
+ const r=e.target.closest('[data-radio]'),ra=e.target.closest('[data-radio-apagar]');
+ if(r){const radio=radios[+r.dataset.radio];
+   tocarFaixa({id:'radio-'+radio.url,titulo:radio.nome,artista:'Rádio online',album:'',
+     capa:capaGerada(radio.nome),url:radio.url,remota:true,plays:0},[],-1);}
+ if(ra){radios.splice(+ra.dataset.radioApagar,1);
+   localStorage.setItem('orion-music-radios',JSON.stringify(radios));renderRadios();}
+});
+async function carregarPodcast(url,nomeConhecido){
+ toast('Carregando podcast...');
+ try{
+   const resp=await fetch(url);if(!resp.ok)throw new Error('HTTP '+resp.status);
+   const xml=new DOMParser().parseFromString(await resp.text(),'text/xml');
+   const canal=xml.querySelector('channel');
+   const nome=nomeConhecido||(canal&&canal.querySelector('title')?canal.querySelector('title').textContent:'Podcast');
+   const itens=[...xml.querySelectorAll('item')].slice(0,60).map(it=>{
+     const enc=it.querySelector('enclosure');
+     return{titulo:it.querySelector('title')?it.querySelector('title').textContent:'Episódio',
+       url:enc?enc.getAttribute('url'):null,
+       data:it.querySelector('pubDate')?it.querySelector('pubDate').textContent:''};
+   }).filter(x=>x.url);
+   if(!podcasts.some(p=>p.url===url)){podcasts.push({nome,url});
+     localStorage.setItem('orion-music-podcasts',JSON.stringify(podcasts));renderPodcasts();}
+   $('episodios').innerHTML='<h3>'+esc(nome)+'</h3>'+(itens.length?itens.map((ep,i)=>
+     '<div class="linha"><div class="info"><div class="tit">'+esc(ep.titulo)+'</div><div class="art">'+esc(ep.data)+'</div></div>'
+     +'<button class="pequeno" data-episodio="'+i+'">▶ Ouvir</button>'
+     +'<button class="pequeno" data-episodio-baixar="'+i+'">⬇ Offline</button></div>').join('')
+     :'<p class="aviso">Nenhum episódio com áudio encontrado nesse RSS.</p>');
+   $('episodios').dataset.nome=nome;
+   window._episodios=itens;
+ }catch(err){toast('Não consegui ler esse podcast (o site pode bloquear leitura direta): '+err.message);}
+}
+$('btn-add-podcast').onclick=()=>{const u=$('podcast-url').value.trim();
+ if(!/^https?:\/\//.test(u)){toast('Cole um endereço RSS válido.');return;}carregarPodcast(u);};
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-podcast]'),pa=e.target.closest('[data-podcast-apagar]'),
+       ep=e.target.closest('[data-episodio]'),epb=e.target.closest('[data-episodio-baixar]');
+ if(p)carregarPodcast(podcasts[+p.dataset.podcast].url,podcasts[+p.dataset.podcast].nome);
+ if(pa){podcasts.splice(+pa.dataset.podcastApagar,1);
+   localStorage.setItem('orion-music-podcasts',JSON.stringify(podcasts));renderPodcasts();}
+ const montar=i=>({id:'pod-'+window._episodios[i].url,titulo:window._episodios[i].titulo,
+   artista:$('episodios').dataset.nome||'Podcast',album:'',capa:capaGerada(window._episodios[i].titulo),
+   url:window._episodios[i].url,remota:true,plays:0,fav:false});
+ if(ep)tocarFaixa(montar(+ep.dataset.episodio),[],-1);
+ if(epb)baixarOffline(montar(+epb.dataset.episodioBaixar));
+});
+/* ---------- Letras sincronizadas ---------- */
+function mostrarLetra(linhas){
+ letraLinhas=linhas;
+ $('letra-lista').innerHTML=linhas.map((l,i)=>'<div data-letra="'+i+'">'+esc(l.texto||'♪')+'</div>').join('');
+ $('letra-atual').textContent=linhas.length?linhas[0].texto:'Letra não encontrada.';
+}
+function sincronizarLetra(t){
+ if(!letraLinhas.length)return;
+ let i=-1;for(let k=0;k<letraLinhas.length;k++)if(letraLinhas[k].tempo<=t)i=k;
+ if(i>=0&&i!==sincronizarLetra._i){sincronizarLetra._i=i;
+   $('letra-atual').textContent=letraLinhas[i].texto||'♪';
+   document.querySelectorAll('[data-letra]').forEach(d=>d.classList.toggle('atual',+d.dataset.letra===i));
+   const el=document.querySelector('[data-letra="'+i+'"]');
+   if(el)el.scrollIntoView({block:'center',behavior:'smooth'});}
+}
+function parseLRC(texto){
+ const linhas=[];
+ for(const linha of texto.split(/\r?\n/)){
+   const marcas=[...linha.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+   const txt=linha.replace(/\[[^\]]*\]/g,'').trim();
+   if(marcas.length)for(const m of marcas)linhas.push({tempo:+m[1]*60+parseFloat(m[2]),texto:txt});
+   else if(txt)linhas.push({tempo:linhas.length*4,texto:txt});
+ }
+ return linhas.sort((a,b)=>a.tempo-b.tempo);
+}
+$('btn-carregar-lrc').onclick=()=>$('arquivo-lrc').click();
+$('arquivo-lrc').addEventListener('change',async e=>{
+ const arq=e.target.files[0];if(!arq)return;
+ mostrarLetra(parseLRC(await arq.text()));toast('Letra carregada.');
+});
+$('btn-buscar-letra').onclick=async()=>{
+ if(!atual){toast('Toque uma música primeiro.');return;}
+ toast('Buscando letra...');
+ try{
+   const u='https://lrclib.net/api/get?track_name='+encodeURIComponent(atual.titulo)
+     +'&artist_name='+encodeURIComponent(atual.artista||'');
+   const r=await fetch(u);if(!r.ok)throw new Error('não encontrada');
+   const d=await r.json();
+   if(d.syncedLyrics)mostrarLetra(parseLRC(d.syncedLyrics));
+   else if(d.plainLyrics)mostrarLetra(d.plainLyrics.split('\n').map((t,i)=>({tempo:i*4,texto:t})));
+   else throw new Error('sem letra');
+   toast('Letra encontrada.');
+ }catch(e){toast('Letra não encontrada para essa música. Você pode carregar um arquivo .lrc.');}
+};
+/* ---------- Ferramentas ---------- */
+$('btn-eq').onclick=modalEQ;$('btn-eq2').onclick=modalEQ;
+$('btn-karaoke').onclick=()=>{
+ karaokeLigado=!karaokeLigado;montarGrafo();aplicarKaraoke();
+ $('btn-karaoke').classList.toggle('ativo',karaokeLigado);
+ toast('Karaokê '+(karaokeLigado?'ligado: voz central reduzida. Vale para músicas do aparelho.':'desligado.'));
+};
+$('chk-normalizar').addEventListener('change',e=>{
+ cfg.normalizar=e.target.checked;salvarCfg();
+ if(compressor){compressor.threshold.value=cfg.normalizar?-24:0;compressor.ratio.value=cfg.normalizar?8:1;}
+ toast('Normalizar volume '+(cfg.normalizar?'ligado':'desligado')+'.');
+});
+$('num-crossfade').addEventListener('change',e=>{cfg.crossfade=Math.max(0,Math.min(12,+e.target.value||0));salvarCfg();
+ toast(cfg.crossfade?'Crossfade de '+cfg.crossfade+'s entre músicas do aparelho.':'Crossfade desligado.');});
+$('sel-velocidade').addEventListener('change',e=>{cfg.velocidade=parseFloat(e.target.value);salvarCfg();
+ [elA,elB,elS].forEach(el=>{el.playbackRate=cfg.velocidade;el.preservesPitch=true;});});
+function bufferParaWav(buffer,inicio,fim){
+ const taxa=buffer.sampleRate,canais=Math.min(2,buffer.numberOfChannels);
+ const i0=Math.floor(inicio*taxa),i1=fim>0?Math.min(buffer.length,Math.floor(fim*taxa)):buffer.length;
+ const frames=Math.max(0,i1-i0),bytes=44+frames*canais*2;
+ const ab=new ArrayBuffer(bytes),v=new DataView(ab);
+ const escTxt=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ escTxt(0,'RIFF');v.setUint32(4,bytes-8,true);escTxt(8,'WAVEfmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,canais,true);
+ v.setUint32(24,taxa,true);v.setUint32(28,taxa*canais*2,true);
+ v.setUint16(32,canais*2,true);v.setUint16(34,16,true);escTxt(36,'data');
+ v.setUint32(40,frames*canais*2,true);
+ const dados=[];for(let c=0;c<canais;c++)dados.push(buffer.getChannelData(c));
+ let o=44;
+ for(let i=0;i<frames;i++)for(let c=0;c<canais;c++){
+   const s=Math.max(-1,Math.min(1,dados[c][i0+i]));
+   v.setInt16(o,s<0?s*0x8000:s*0x7FFF,true);o+=2;
+ }
+ return new Blob([ab],{type:'audio/wav'});
+}
+$('btn-converter').onclick=async()=>{
+ const arq=$('arquivo-converter').files[0];
+ if(!arq){toast('Escolha um arquivo de música para converter/cortar.');return;}
+ toast('Convertendo...');
+ try{
+   const ac=new (window.AudioContext||window.webkitAudioContext)();
+   const buffer=await ac.decodeAudioData(await arq.arrayBuffer());
+   const inicio=Math.max(0,+$('corte-inicio').value||0),fim=Math.max(0,+$('corte-fim').value||0);
+   if(fim>0&&fim<=inicio)throw new Error('o fim precisa ser maior que o início');
+   const nome=arq.name.replace(/\.[^.]+$/,'')+(inicio||fim?' (trecho)':'')+'.wav';
+   baixarBlob(bufferParaWav(buffer,inicio,fim),nome);
+   toast('Pronto: '+nome+' baixado.');
+ }catch(e){toast('Não consegui converter: '+e.message);}
+};
+$('sel-dormir').addEventListener('change',e=>{
+ clearTimeout(dormirTimer);const min=+e.target.value;
+ if(!min){toast('Temporizador desligado.');return;}
+ toast('A música para em '+min+' min.');
+ dormirTimer=setTimeout(()=>{
+   const el=elAtual();let v=el.volume;
+   const fade=setInterval(()=>{v-=0.05;if(master)master.gain.value=Math.max(0,v);elS.volume=Math.max(0,v);
+     if(v<=0){clearInterval(fade);el.pause();
+       if(master)master.gain.value=(cfg.volume??90)/100;elS.volume=(cfg.volume??90)/100;}},200);
+ },min*60000);
+});
+$('btn-despertador').onclick=()=>{
+ const hora=$('hora-despertador').value;
+ if(!hora){toast('Escolha a hora do despertador.');return;}
+ despertador=hora;cfg.despertador=hora;salvarCfg();
+ $('estado-despertador').textContent='Ativado para '+hora+' (com o Orion aberto).';
+ toast('Despertador ativado para '+hora+'.');
+};
+setInterval(()=>{
+ if(!despertador)return;
+ const agora=new Date(),hhmm=String(agora.getHours()).padStart(2,'0')+':'+String(agora.getMinutes()).padStart(2,'0');
+ if(hhmm===despertador){despertador=null;$('estado-despertador').textContent='';
+   const favs=faixas.filter(f=>f.fav),l=favs.length?favs:faixas;
+   if(l.length)tocarFaixa(l[0],l,0);toast('⏰ Bom dia! Despertador do Orion Music.');}
+},20000);
+/* sincronizar PC/celular por arquivo */
+$('btn-exportar-sync').onclick=()=>{
+ const dados={app:'Orion Music',versao:1,exportadoEm:new Date().toISOString(),
+   playlists,historico,
+   faixas:faixas.map(f=>({titulo:f.titulo,artista:f.artista,album:f.album,fav:f.fav,plays:f.plays,url:f.url||null}))};
+ baixarBlob(new Blob([JSON.stringify(dados,null,2)],{type:'application/json'}),'Orion Music - biblioteca.json');
+ toast('Biblioteca exportada. Importe no outro aparelho.');
+};
+$('btn-importar-sync').onclick=()=>$('arquivo-sync').click();
+$('arquivo-sync').addEventListener('change',async e=>{
+ const arq=e.target.files[0];if(!arq)return;
+ try{
+   const d=JSON.parse(await arq.text());
+   if(d.app!=='Orion Music')throw new Error('arquivo não é do Orion Music');
+   let casadas=0;
+   for(const imp of d.faixas||[]){
+     const f=faixas.find(x=>x.titulo===imp.titulo&&(x.artista||'')===(imp.artista||''));
+     if(f){f.fav=f.fav||imp.fav;f.plays=Math.max(f.plays||0,imp.plays||0);await dbSalvar(f);casadas++;}
+     else if(imp.url){const nova={id:uid(),titulo:imp.titulo,artista:imp.artista,album:imp.album,
+       capa:capaGerada(imp.titulo),fav:imp.fav,plays:imp.plays,url:imp.url,remota:true};
+       faixas.push(nova);await dbSalvar(nova);casadas++;}
+   }
+   for(const p of d.playlists||[]){
+     if(!playlists.some(x=>x.nome===p.nome))
+       playlists.push({id:uid(),nome:p.nome,faixas:(p.faixas||[]).filter(id=>faixas.some(f=>f.id===id))});
+   }
+   salvarPlaylists();renderTudo();
+   toast('Importado: '+casadas+' música(s) reconhecida(s). Músicas locais precisam existir neste aparelho.');
+ }catch(err){toast('Não consegui importar: '+err.message);}
+});
+/* ---------- Estou ouvindo agora ---------- */
+let fotoUsuario=cfg.fotoUsuario||null;
+$('btn-foto-usuario').onclick=()=>$('arquivo-foto').click();
+$('arquivo-foto').addEventListener('change',e=>{
+ const arq=e.target.files[0];if(!arq)return;
+ const img=new Image();img.onload=()=>{
+   const c=document.createElement('canvas');c.width=c.height=720;const g=c.getContext('2d');
+   const lado=Math.min(img.width,img.height);
+   g.drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,720,720);
+   fotoUsuario=c.toDataURL('image/jpeg',0.88);cfg.fotoUsuario=fotoUsuario;salvarCfg();
+   gerarImagemOuvindo();toast('Foto guardada neste aparelho.');
+ };
+ img.src=URL.createObjectURL(arq);
+});
+function carregarImagem(src){return new Promise(res=>{if(!src)return res(null);
+ const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});}
+async function gerarImagemOuvindo(){
+ const c=$('canvas-ouvindo'),g=c.getContext('2d');
+ const grad=g.createLinearGradient(0,0,1080,1080);
+ grad.addColorStop(0,'#2a1060');grad.addColorStop(1,'#7c3aed');
+ g.fillStyle=grad;g.fillRect(0,0,1080,1080);
+ const foto=await carregarImagem(fotoUsuario);
+ if(foto){g.save();g.beginPath();g.arc(540,400,300,0,Math.PI*2);g.clip();
+   g.drawImage(foto,240,100,600,600);g.restore();
+   g.lineWidth=10;g.strokeStyle='#fff';g.beginPath();g.arc(540,400,300,0,Math.PI*2);g.stroke();}
+ else{g.fillStyle='rgba(255,255,255,.85)';g.font='600 44px system-ui';g.textAlign='center';
+   g.fillText('Escolha sua foto',540,400);}
+ const capa=await carregarImagem(atual&&atual.capa);
+ if(capa){g.save();g.beginPath();g.arc(830,650,120,0,Math.PI*2);g.clip();
+   g.drawImage(capa,710,530,240,240);g.restore();
+   g.lineWidth=6;g.strokeStyle='#fff';g.beginPath();g.arc(830,650,120,0,Math.PI*2);g.stroke();}
+ g.fillStyle='#fff';g.textAlign='center';
+ g.font='700 58px system-ui';g.fillText('🎧 Estou ouvindo agora',540,820);
+ const titulo=atual?atual.titulo:'(toque uma música)';
+ g.font='700 '+(titulo.length>26?46:58)+'px system-ui';
+ g.fillText(titulo.length>34?titulo.slice(0,34)+'…':titulo,540,905);
+ g.font='400 44px system-ui';g.fillStyle='rgba(255,255,255,.88)';
+ g.fillText(atual?(atual.artista||''):'',540,968);
+ g.font='600 34px system-ui';g.fillText('Orion Music',540,1035);
+ return c;
+}
+$('btn-gerar-ouvindo').onclick=async()=>{await gerarImagemOuvindo();toast('Imagem gerada.');};
+$('btn-ouvindo-rapido').onclick=()=>{
+ document.querySelector('[data-view="ouvindo"]').click();};
+$('btn-baixar-ouvindo').onclick=async()=>{
+ const c=await gerarImagemOuvindo();
+ c.toBlob(b=>baixarBlob(b,'estou-ouvindo-agora.png'),'image/png');
+ toast('Imagem baixada. Poste onde quiser.');
+};
+function textoOuvindo(){return '🎧 Estou ouvindo agora: '+(atual?atual.titulo+(atual.artista?' — '+atual.artista:''):'música')+' (Orion Music)';}
+$('btn-compartilhar-ouvindo').onclick=async()=>{
+ const c=await gerarImagemOuvindo();
+ c.toBlob(async b=>{
+   const arquivo=new File([b],'estou-ouvindo-agora.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+     try{await navigator.share({files:[arquivo],text:textoOuvindo()});return;}catch(e){}
+   }
+   baixarBlob(b,'estou-ouvindo-agora.png');
+   toast('Imagem baixada (este aparelho não compartilha direto). Poste na sua rede.');
+ },'image/png');
+};
+document.querySelectorAll('[data-rede]').forEach(b=>b.onclick=async()=>{
+ const texto=encodeURIComponent(textoOuvindo()),rede=b.dataset.rede;
+ if(rede==='instagram'){const c=await gerarImagemOuvindo();
+   c.toBlob(bl=>baixarBlob(bl,'estou-ouvindo-agora.png'),'image/png');
+   toast('Imagem baixada. Abrindo o Instagram para você postar.');
+   window.open('https://www.instagram.com/','_blank');return;}
+ const urls={whatsapp:'https://wa.me/?text='+texto,
+   facebook:'https://www.facebook.com/sharer/sharer.php?quote='+texto,
+   x:'https://twitter.com/intent/tweet?text='+texto,
+   telegram:'https://t.me/share/url?url=&text='+texto};
+ window.open(urls[rede],'_blank');
+ toast('Texto pronto na rede escolhida. Anexe a imagem baixada, se quiser.');
+});
+/* ---------- Integrações (conta/chave do próprio usuário) ---------- */
+function linhaResultado(titulo,artista,capa,acoes){
+ return '<div class="linha"><img src="'+esc(capa||'icones/orion-128.png')+'" alt="">'
+  +'<div class="info"><div class="tit">'+esc(titulo)+'</div><div class="art">'+esc(artista||'')+'</div></div>'
+  +acoes+'</div>';
+}
+async function sha256b64(texto){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texto));
+ return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+$('btn-spotify-conectar').onclick=async()=>{
+ const client=$('spotify-client').value.trim();
+ if(!client){toast('Cole seu Client ID do Spotify (grátis em developer.spotify.com).');return;}
+ cfg.spotifyClient=client;salvarCfg();
+ const verifier=uid()+uid()+uid();sessionStorage.setItem('spotify-verifier',verifier);
+ const params=new URLSearchParams({client_id:client,response_type:'code',
+   redirect_uri:location.origin+location.pathname,
+   scope:'user-read-private user-library-read playlist-read-private',
+   code_challenge_method:'S256',code_challenge:await sha256b64(verifier)});
+ location.href='https://accounts.spotify.com/authorize?'+params;
+};
+async function spotifyRetorno(){
+ const code=new URLSearchParams(location.search).get('code');
+ if(!code||!cfg.spotifyClient)return;
+ try{
+   const corpo=new URLSearchParams({grant_type:'authorization_code',code,
+     redirect_uri:location.origin+location.pathname,client_id:cfg.spotifyClient,
+     code_verifier:sessionStorage.getItem('spotify-verifier')||''});
+   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',
+     headers:{'Content-Type':'application/x-www-form-urlencoded'},body:corpo});
+   const d=await r.json();
+   if(d.access_token){sessionStorage.setItem('spotify-token',d.access_token);
+     $('spotify-estado').textContent='Conta conectada nesta sessão.';
+     history.replaceState({},'',location.pathname);}
+   else $('spotify-estado').textContent='Spotify recusou: '+(d.error_description||d.error||'erro');
+ }catch(e){$('spotify-estado').textContent='Falha ao conectar: '+e.message;}
+}
+$('btn-spotify-buscar').onclick=async()=>{
+ const token=sessionStorage.getItem('spotify-token'),q=$('spotify-busca').value.trim();
+ if(!token){toast('Conecte sua conta do Spotify primeiro.');return;}
+ if(!q)return;
+ try{
+   const r=await fetch('https://api.spotify.com/v1/search?type=track&limit=15&q='+encodeURIComponent(q),
+     {headers:{Authorization:'Bearer '+token}});
+   const d=await r.json();
+   const itens=(d.tracks&&d.tracks.items)||[];
+   $('spotify-resultados').innerHTML=itens.length?itens.map((t,i)=>linhaResultado(t.name,
+     t.artists.map(a=>a.name).join(', '),t.album.images[0]&&t.album.images[0].url,
+     (t.preview_url?'<button class="pequeno" data-spotify-previa="'+i+'">▶ Prévia 30s</button>':'')
+     +'<button class="pequeno" data-spotify-abrir="'+esc(t.external_urls.spotify)+'">Abrir no Spotify</button>')).join('')
+     :'<p class="aviso">Nada encontrado.</p>';
+   window._spotify=itens;
+ }catch(e){toast('Busca no Spotify falhou: '+e.message);}
+};
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-spotify-previa]'),a=e.target.closest('[data-spotify-abrir]');
+ if(p){const t=window._spotify[+p.dataset.spotifyPrevia];
+   tocarFaixa({id:'sp-'+t.id,titulo:t.name,artista:t.artists.map(x=>x.name).join(', '),
+     album:t.album.name,capa:t.album.images[0]&&t.album.images[0].url,url:t.preview_url,
+     remota:true,plays:0,fav:false},[],-1);}
+ if(a)window.open(a.dataset.spotifyAbrir,'_blank');
+});
+$('btn-deezer-conectar').onclick=()=>{
+ const app=$('deezer-app').value.trim();
+ if(!app){toast('Cole seu App ID do Deezer (grátis em developers.deezer.com).');return;}
+ cfg.deezerApp=app;salvarCfg();
+ location.href='https://connect.deezer.com/oauth/auth.php?app_id='+encodeURIComponent(app)
+   +'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)
+   +'&perms=basic_access,manage_library';
+};
+$('btn-deezer-buscar').onclick=()=>{
+ const q=$('deezer-busca').value.trim();if(!q)return;
+ const cb='deezerCb'+Date.now();
+ window[cb]=d=>{
+   const itens=d.data||[];
+   $('deezer-resultados').innerHTML=itens.length?itens.map((t,i)=>linhaResultado(t.title,
+     t.artist&&t.artist.name,t.album&&t.album.cover_medium,
+     '<button class="pequeno" data-deezer-previa="'+i+'">▶ Prévia 30s</button>'
+     +'<button class="pequeno" data-deezer-abrir="'+esc(t.link)+'">Abrir no Deezer</button>')).join('')
+     :'<p class="aviso">Nada encontrado.</p>';
+   window._deezer=itens;delete window[cb];
+ };
+ const s=document.createElement('script');
+ s.src='https://api.deezer.com/search?q='+encodeURIComponent(q)+'&output=jsonp&callback='+cb;
+ s.onerror=()=>toast('Busca no Deezer falhou (rede).');
+ document.body.appendChild(s);
+};
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-deezer-previa]'),a=e.target.closest('[data-deezer-abrir]');
+ if(p){const t=window._deezer[+p.dataset.deezerPrevia];
+   tocarFaixa({id:'dz-'+t.id,titulo:t.title,artista:t.artist&&t.artist.name,
+     album:t.album&&t.album.title,capa:t.album&&t.album.cover_medium,url:t.preview,
+     remota:true,plays:0,fav:false},[],-1);}
+ if(a)window.open(a.dataset.deezerAbrir,'_blank');
+});
+$('btn-ytmusic-abrir').onclick=()=>window.open('https://music.youtube.com/','_blank');
+$('btn-youtube-buscar').onclick=async()=>{
+ const chave=$('youtube-key').value.trim(),q=$('youtube-busca').value.trim();
+ if(!chave){toast('Cole sua chave da API do YouTube, ou abra o YouTube Music pelo botão.');return;}
+ if(!q)return;cfg.youtubeKey=chave;salvarCfg();
+ try{
+   const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=12&q='
+     +encodeURIComponent(q)+'&key='+encodeURIComponent(chave));
+   const d=await r.json();
+   if(d.error)throw new Error(d.error.message);
+   $('youtube-resultados').innerHTML=(d.items||[]).map(v=>linhaResultado(v.snippet.title,
+     v.snippet.channelTitle,v.snippet.thumbnails.medium.url,
+     '<button class="pequeno" data-youtube="'+v.id.videoId+'">▶ Tocar aqui</button>')).join('')
+     ||'<p class="aviso">Nada encontrado.</p>';
+ }catch(e){toast('Busca no YouTube falhou: '+e.message);}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-youtube]');if(!b)return;
+ elA.pause();elB.pause();elS.pause();
+ $('youtube-player').innerHTML='<iframe width="100%" height="315" style="border:0;border-radius:12px;margin-top:12px" '
+   +'src="https://www.youtube.com/embed/'+b.dataset.youtube+'?autoplay=1" '
+   +'allow="autoplay; encrypted-media" allowfullscreen title="YouTube"></iframe>';
+});
+/* ---------- Freya recomenda / conversa ---------- */
+function pontuar(f){
+ const artistaPlays=faixas.filter(x=>x.artista&&x.artista===f.artista)
+   .reduce((s,x)=>s+(x.plays||0),0);
+ return (f.fav?30:0)+(f.plays||0)*2+artistaPlays;
+}
+function recomendarFreya(){
+ const lista=[...faixas].sort((a,b)=>pontuar(b)-pontuar(a)).slice(0,12);
+ renderLista($('freya-lista'),lista,false);
+ if(!faixas.length)$('freya-resposta').textContent='Sua biblioteca está vazia, Daniel. Adicione músicas e toque algumas; aí eu recomendo pelo seu gosto.';
+}
+$('btn-freya-recomendar').onclick=recomendarFreya;
+$('btn-freya-playlist').onclick=()=>{
+ const lista=[...faixas].sort((a,b)=>pontuar(b)-pontuar(a)).slice(0,25);
+ if(!lista.length){toast('Biblioteca vazia.');return;}
+ const nome='Freya: meu gosto ('+new Date().toLocaleDateString('pt-BR')+')';
+ playlists.push({id:uid(),nome,faixas:lista.map(f=>f.id)});
+ salvarPlaylists();renderPlaylists();
+ $('freya-resposta').textContent='Montei a playlist “'+nome+'” com '+lista.length+' música(s) pelo seu gosto. Está na aba Playlists.';
+};
+async function perguntarFreya(){
+ const pergunta=$('freya-pergunta').value.trim();if(!pergunta)return;
+ cfg.ollamaUrl=$('ollama-url').value.trim();cfg.ollamaModelo=$('ollama-modelo').value.trim();salvarCfg();
+ const caixa=$('freya-resposta');caixa.textContent='Pensando...';
+ if(cfg.ollamaUrl){
+   try{
+     const resumo=faixas.slice(0,80).map(f=>f.titulo+' - '+(f.artista||'')+' (tocada '+(f.plays||0)+'x'+(f.fav?', favorita':'')+')').join('\n');
+     const r=await fetch(cfg.ollamaUrl.replace(/\/$/,'')+'/api/generate',{method:'POST',
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({model:cfg.ollamaModelo||'llama3.2',stream:false,
+         prompt:'Você é a Freya, assistente do Orion Music. Responda em português, curto e direto. Biblioteca do usuário:\n'+resumo+'\n\nPergunta: '+pergunta})});
+     const d=await r.json();caixa.textContent=d.response||'O Ollama não respondeu.';
+     return;
+   }catch(e){caixa.textContent='Não alcancei seu Ollama ('+e.message+'). Respondendo pela biblioteca:\n\n';}
+ }else caixa.textContent='';
+ const mais=[...faixas].sort((a,b)=>(b.plays||0)-(a.plays||0)).slice(0,5);
+ const favs=faixas.filter(f=>f.fav);
+ caixa.textContent+=faixas.length
+   ?'Você tem '+faixas.length+' música(s), '+favs.length+' favorita(s).\n'
+     +(mais[0]&&mais[0].plays?'Mais tocada: '+mais[0].titulo+' ('+mais[0].plays+'x).\n':'Ainda não tocou nada.\n')
+     +'Top do seu gosto: '+[...faixas].sort((a,b)=>pontuar(b)-pontuar(a)).slice(0,5).map(f=>f.titulo).join(', ')
+     +'.\nUse “Montar playlist do meu gosto” e eu deixo pronta. Para conversa livre, ligue seu Ollama no campo acima.'
+   :'Biblioteca vazia, Daniel. Adicione músicas primeiro.';
+}
+$('btn-freya-perguntar').onclick=perguntarFreya;
+$('freya-pergunta').addEventListener('keydown',e=>{if(e.key==='Enter')perguntarFreya();});
+/* ---------- Início ---------- */
+(async()=>{
+ if(cfg.tema==='claro')document.body.classList.add('claro');
+ $('volume').value=cfg.volume??90;
+ $('chk-normalizar').checked=!!cfg.normalizar;
+ $('num-crossfade').value=cfg.crossfade||0;
+ $('sel-velocidade').value=String(cfg.velocidade||1);
+ if(cfg.spotifyClient)$('spotify-client').value=cfg.spotifyClient;
+ if(cfg.deezerApp)$('deezer-app').value=cfg.deezerApp;
+ if(cfg.youtubeKey)$('youtube-key').value=cfg.youtubeKey;
+ if(cfg.ollamaUrl)$('ollama-url').value=cfg.ollamaUrl;
+ if(cfg.ollamaModelo)$('ollama-modelo').value=cfg.ollamaModelo;
+ if(cfg.despertador){despertador=cfg.despertador;$('hora-despertador').value=cfg.despertador;
+   $('estado-despertador').textContent='Ativado para '+cfg.despertador+' (com o Orion aberto).';}
+ try{await abrirDB();faixas=await dbCarregar();}catch(e){faixas=[];}
+ renderTudo();spotifyRetorno();
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
+   navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
