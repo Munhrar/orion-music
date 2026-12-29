@@ -1,6 +1,6 @@
 ORION MUSIC v1.0.0
 Player de música leve para Windows, Mac, Linux e Android (APK).
-Mesmo ícone do Orion Email.
+Emblema Orion (o mesmo do Orion Video Converter).
 
 USAR AGORA (sem instalar): abra "Orion Music.html" no Brave/Chrome.
 Adicione músicas ou importe uma pasta; elas ficam salvas no aparelho (offline).

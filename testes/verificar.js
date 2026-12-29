@@ -47,7 +47,8 @@ for (const f of ['package.json', 'capacitor.config.json', 'electron/main.js',
                  'build/icon.ico', 'build/icon.icns', 'build/icon.png',
                  'app/manifest.webmanifest', 'app/sw.js',
                  '.github/workflows/build-tudo.yml',
-                 'android-res/mipmap-xxxhdpi/ic_launcher.png'])
+                 'android-res/mipmap-xxxhdpi/ic_launcher.png',
+                 'banner.png', 'README.md', 'LICENSE'])
   ok(fs.existsSync(path.join(raiz, f)), 'arquivo: ' + f);
 
 const pkg = JSON.parse(fs.readFileSync(path.join(raiz, 'package.json'), 'utf8'));
