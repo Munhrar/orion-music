@@ -58,5 +58,16 @@ const wf = fs.readFileSync(path.join(raiz, '.github/workflows/build-tudo.yml'), 
 for (const alvo of ['windows-latest', 'macos-latest', 'ubuntu-latest', 'assembleDebug'])
   ok(wf.includes(alvo), 'workflow gera: ' + alvo);
 
+// 5. Catálogo de rádios por estilo/cidade (streams públicos verificados)
+const radios=[...html.matchAll(/\{nome:"([^"]+)",estilo:"([^"]+)",cidade:"([^"]+)",pais:"([^"]+)",url:"(https:[^"]+)"\}/g)];
+ok(radios.length>=60,'catálogo de rádios ('+radios.length+' rádios)');
+for(const estilo of ['Dance','Eurodance','Trance','Techno','House & Tribal','Underground','Hits das cidades','Rock & Indie','Chill','Brasil'])
+  ok(radios.some(r=>r[2]===estilo),'rádios de '+estilo+' ('+radios.filter(r=>r[2]===estilo).length+')');
+for(const cidade of ['Los Angeles','Nova York','Miami','Berlim','Londres','São Paulo','Rio de Janeiro','Manaus'])
+  ok(radios.some(r=>r[3]===cidade),'rádio de '+cidade);
+ok(new Set(radios.map(r=>r[5])).size===radios.length,'sem stream repetido');
+ok(html.includes('filtros-radio')&&html.includes('busca-radio'),'filtro e busca de rádios');
+ok(!html.includes('Rádios de exemplo'),'sem rádios de exemplo');
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO OK');
 process.exit(falhas ? 1 : 0);

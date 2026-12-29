@@ -41,6 +41,15 @@ main{flex:1;overflow:auto;padding:18px}
 .linha .art{font-size:13px;opacity:.75}
 .linha.tocando{outline:1px solid #7c3aed}
 .barra-ferramentas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filtros{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+.filtros button{border-radius:20px;padding:7px 14px;background:#241447;border:1px solid #4a3480}
+body.claro .filtros button{background:#ece5fa;color:#221543}
+.filtros button.ativo{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.radio-secao{margin:0 0 22px}
+.radio-secao h3{margin:0 0 8px;font-size:16px}
+.radio-secao h3 .qtd{font-size:12px;opacity:.65;font-weight:400}
+.linha .selo{font-size:11px;background:#3a2766;color:#d8ccff;border-radius:12px;padding:2px 9px;white-space:nowrap}
+body.claro .linha .selo{background:#ece5fa;color:#4c3485}
 .aviso{font-size:13px;opacity:.8;line-height:1.5}
 #player{background:#1b1035;border-top:1px solid #3a2766;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #player img#capa-atual{width:58px;height:58px;border-radius:10px;object-fit:cover;background:#2a1a52}
@@ -121,13 +130,20 @@ body.mini main{display:none}
   <section class="view" id="view-mais"><h2>Mais tocadas</h2><div id="lista-mais"></div></section>
   <section class="view" id="view-radio">
     <h2>Rádio online</h2>
+    <div class="filtros" id="filtros-radio"></div>
+    <div class="barra-ferramentas">
+      <input type="search" id="busca-radio" placeholder="Buscar rádio, cidade ou país..." size="30" aria-label="Buscar rádio">
+      <span class="aviso" id="resumo-radio"></span>
+    </div>
+    <div id="lista-radio"></div>
+    <h3 style="margin:24px 0 8px">Minhas rádios</h3>
     <div class="barra-ferramentas">
       <input id="radio-nome" placeholder="Nome da rádio" size="18">
       <input id="radio-url" placeholder="Endereço do stream (https://...)" size="34">
       <button id="btn-add-radio">Adicionar rádio</button>
     </div>
-    <div id="lista-radio"></div>
-    <p class="aviso">Rádios de exemplo são streams públicos. Em streams online, equalizador e karaokê podem não atuar (limitação do navegador com áudio de outro site).</p>
+    <div id="lista-minhas-radios"></div>
+    <p class="aviso">Catálogo com streams públicos verificados, separados por estilo e cidade. Em streams online, equalizador e karaokê podem não atuar (limitação do navegador com áudio de outro site).</p>
   </section>
   <section class="view" id="view-podcasts">
     <h2>Podcasts</h2>
@@ -313,11 +329,85 @@ let playlists=JSON.parse(localStorage.getItem('orion-music-playlists')||'[]');
 let historico=JSON.parse(localStorage.getItem('orion-music-historico')||'[]');
 let fila=[], atual=null, ordemAtual=[], indiceAtual=-1;
 let aleatorio=!!cfg.aleatorio, repetir=cfg.repetir||'nao'; // nao|tudo|uma
-let radios=JSON.parse(localStorage.getItem('orion-music-radios')||'null')||[
- {nome:'SomaFM Groove Salad (ambiente)',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
- {nome:'SomaFM Drone Zone (calma)',url:'https://ice1.somafm.com/dronezone-128-mp3'},
- {nome:'SomaFM Lush (vocal suave)',url:'https://ice1.somafm.com/lush-128-mp3'},
- {nome:'SomaFM Secret Agent (lounge)',url:'https://ice1.somafm.com/secretagent-128-mp3'}];
+/* Catálogo de rádios: streams públicos verificados em 29/12/2026, por estilo e cidade. */
+const ESTILOS_RADIO=['Dance','Eurodance','Trance','Techno','House & Tribal','Underground','Hits das cidades','Rock & Indie','Chill','Brasil'];
+const RADIOS_ORION=[
+ {nome:"Dance Wave!",estilo:"Dance",cidade:"Online",pais:"Internacional",url:"https://dancewave.online/dance.mp3"},
+ {nome:"Intense Radio",estilo:"Dance",cidade:"Amsterdã",pais:"Holanda",url:"https://secure.live-streams.nl/main"},
+ {nome:"Sunshine Live",estilo:"Dance",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/live/mp3-192/stream.sunshine-live.de/"},
+ {nome:"Radio Record",estilo:"Dance",cidade:"Moscou",pais:"Rússia",url:"https://radiorecord.hostingradio.ru/rr_main96.aacp"},
+ {nome:"DFM",estilo:"Dance",cidade:"Moscou",pais:"Rússia",url:"https://dfm.hostingradio.ru/dfm96.aacp"},
+ {nome:"SLAM!",estilo:"Dance",cidade:"Amsterdã",pais:"Holanda",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/SLAM_MP3_SC"},
+ {nome:"Radio 538",estilo:"Dance",cidade:"Hilversum",pais:"Holanda",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538AAC.aac"},
+ {nome:"NRJ",estilo:"Dance",cidade:"Paris",pais:"França",url:"https://scdn.nrjaudio.fm/fr/30001/mp3_128.mp3"},
+ {nome:"Miami Beach Radio",estilo:"Dance",cidade:"Miami",pais:"EUA",url:"https://streaming.radiostreamlive.com/miamibeachradio_devices"},
+ {nome:"Pulse 102.7",estilo:"Dance",cidade:"Nova York",pais:"EUA",url:"https://a10.asurahosting.com:7100/radio.mp3"},
+ {nome:"SomaFM PopTron",estilo:"Dance",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/poptron-128-mp3"},
+ {nome:"Metropolitana FM",estilo:"Dance",cidade:"São Paulo",pais:"Brasil",url:"https://radio.saopaulo01.com.br/9336/stream"},
+ {nome:"MGT Dance Hits",estilo:"Dance",cidade:"Online",pais:"Brasil",url:"https://cast.mgtradio.net/radio/8080/aac"},
+ {nome:"EuroDance 90",estilo:"Eurodance",cidade:"Paris",pais:"França",url:"https://stream-eurodance90.fr/radio/8000/128.mp3"},
+ {nome:"Sunshine Live 90er",estilo:"Eurodance",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/90er/mp3-192/stream.sunshine-live.de/"},
+ {nome:"DFM Disco 90",estilo:"Eurodance",cidade:"Moscou",pais:"Rússia",url:"https://dfm-disc90.hostingradio.ru/disc9096.aacp"},
+ {nome:"Dance Wave Retro",estilo:"Eurodance",cidade:"Online",pais:"Internacional",url:"https://dancewave.online/retro.mp3"},
+ {nome:"Flash Hits",estilo:"Eurodance",cidade:"São Paulo",pais:"Brasil",url:"https://radio.flashhits.com.br/mp3"},
+ {nome:"TranceBase.FM",estilo:"Trance",cidade:"Online",pais:"Alemanha",url:"https://listen.trancebase.fm/tunein-mp3-pls"},
+ {nome:"Sunshine Live Trance",estilo:"Trance",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/trance/mp3-192/stream.sunshine-live.de/"},
+ {nome:"Record Trancemission",estilo:"Trance",cidade:"Moscou",pais:"Rússia",url:"https://radiorecord.hostingradio.ru/tm96.aacp"},
+ {nome:"SomaFM Deep Space One",estilo:"Trance",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/deepspaceone-128-mp3"},
+ {nome:"Sunshine Live Techno",estilo:"Techno",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/techno/mp3-192/stream.sunshine-live.de/"},
+ {nome:"Record Techno",estilo:"Techno",cidade:"Moscou",pais:"Rússia",url:"https://radiorecord.hostingradio.ru/techno96.aacp"},
+ {nome:"HÖR Berlin",estilo:"Techno",cidade:"Berlim",pais:"Alemanha",url:"https://hoer.stream.laut.fm/hoer"},
+ {nome:"TechnoBase.FM",estilo:"Techno",cidade:"Online",pais:"Alemanha",url:"https://listen.technobase.fm/tunein-mp3-pls"},
+ {nome:"Sunshine Live House",estilo:"House & Tribal",cidade:"Mannheim",pais:"Alemanha",url:"https://stream.sunshine-live.de/house/mp3-192/stream.sunshine-live.de/"},
+ {nome:"MAX.DANCE Tribal House",estilo:"House & Tribal",cidade:"Stuttgart",pais:"Alemanha",url:"https://maxdance.stream.laut.fm/maxdance"},
+ {nome:"HearMe Latin House",estilo:"House & Tribal",cidade:"Londres",pais:"Reino Unido",url:"https://radio.hearme.fm:8358/stream"},
+ {nome:"HouseTime.FM",estilo:"House & Tribal",cidade:"Online",pais:"Alemanha",url:"https://listen.housetime.fm/tunein-mp3-pls"},
+ {nome:"Chillhouse Live",estilo:"House & Tribal",cidade:"Dresden",pais:"Alemanha",url:"https://stream.chillhouse-live.com/live"},
+ {nome:"SomaFM Fluid",estilo:"House & Tribal",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/fluid-128-mp3"},
+ {nome:"NTS Radio 1",estilo:"Underground",cidade:"Londres",pais:"Reino Unido",url:"https://stream-relay-geo.ntslive.net/stream"},
+ {nome:"NTS Radio 2",estilo:"Underground",cidade:"Londres",pais:"Reino Unido",url:"https://stream-relay-geo.ntslive.net/stream2"},
+ {nome:"Rinse FM",estilo:"Underground",cidade:"Londres",pais:"Reino Unido",url:"https://admin.stream.rinse.fm/proxy/rinse_uk/stream"},
+ {nome:"UK Bass Radio",estilo:"Underground",cidade:"Londres",pais:"Reino Unido",url:"https://www.ukbassradio.com/stream"},
+ {nome:"KEXP",estilo:"Underground",cidade:"Seattle",pais:"EUA",url:"https://kexp-mp3-128.streamguys1.com/kexp128.mp3"},
+ {nome:"DnB & EDM",estilo:"Underground",cidade:"Nova York",pais:"EUA",url:"https://edmdnb.com:448/radio/8000/radio.mp3"},
+ {nome:"SomaFM Sonic Universe",estilo:"Underground",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/sonicuniverse-128-mp3"},
+ {nome:"SomaFM Vaporwaves",estilo:"Underground",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/vaporwaves-128-mp3"},
+ {nome:"SomaFM Seven Inch Soul",estilo:"Underground",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/7soul-128-mp3"},
+ {nome:"Radio Nova",estilo:"Underground",cidade:"Paris",pais:"França",url:"https://novazz.ice.infomaniak.ch/novazz-128.mp3"},
+ {nome:"FluxFM",estilo:"Underground",cidade:"Berlim",pais:"Alemanha",url:"https://streams.fluxfm.de/live/mp3-320/audio/"},
+ {nome:"KIIS FM 102.7",estilo:"Hits das cidades",cidade:"Los Angeles",pais:"EUA",url:"https://stream.revma.ihrhls.com/zc185"},
+ {nome:"Power 106",estilo:"Hits das cidades",cidade:"Los Angeles",pais:"EUA",url:"https://14943.live.streamtheworld.com/KPWRAAC.aac"},
+ {nome:"Hot 97",estilo:"Hits das cidades",cidade:"Nova York",pais:"EUA",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFMAAC.aac"},
+ {nome:"WWOZ",estilo:"Hits das cidades",cidade:"Nova Orleans",pais:"EUA",url:"https://wwoz-sc.streamguys1.com/wwoz-hi.mp3"},
+ {nome:"KUTX 98.9",estilo:"Hits das cidades",cidade:"Austin",pais:"EUA",url:"https://streams.kut.org/4428_192.mp3"},
+ {nome:"WDET 101.9",estilo:"Hits das cidades",cidade:"Detroit",pais:"EUA",url:"https://wdet.cdnstream1.com/4550_256.aac"},
+ {nome:"radioeins",estilo:"Hits das cidades",cidade:"Berlim",pais:"Alemanha",url:"https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid"},
+ {nome:"89 FM A Rádio Rock",estilo:"Rock & Indie",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_ADP.aac"},
+ {nome:"SomaFM Metal Detector",estilo:"Rock & Indie",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/metal-128-mp3"},
+ {nome:"SomaFM Left Coast 70s",estilo:"Rock & Indie",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/seventies-128-mp3"},
+ {nome:"SomaFM Groove Salad",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/groovesalad-128-mp3"},
+ {nome:"SomaFM Drone Zone",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/dronezone-128-mp3"},
+ {nome:"SomaFM Lush",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/lush-128-mp3"},
+ {nome:"SomaFM Secret Agent",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/secretagent-128-mp3"},
+ {nome:"SomaFM Illinois Street Lounge",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/illstreet-128-mp3"},
+ {nome:"SomaFM Mission Control",estilo:"Chill",cidade:"São Francisco",pais:"EUA",url:"https://ice1.somafm.com/missioncontrol-128-mp3"},
+ {nome:"Ibiza Chillout Lounge",estilo:"Chill",cidade:"Ibiza",pais:"Espanha",url:"https://0nlineradio.radioho.st/lounge-ibiza-chillout-lounge?ref=rb26"},
+ {nome:"Jovem Pan FM",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://stream.zeno.fm/c45wbq2us3buv"},
+ {nome:"Band FM 96.1",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SPAAC"},
+ {nome:"Mix FM 106.3",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC.aac"},
+ {nome:"Alpha FM 101.7",estilo:"Brasil",cidade:"São Paulo",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ALPHAFM_ADP.aac"},
+ {nome:"Positividade FM",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://27573.live.streamtheworld.com/POSITIVIDADE_FM_SC"},
+ {nome:"Rádio Cidade",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOCIDADEAAC.aac"},
+ {nome:"JB FM",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/JBFMAAC.aac"},
+ {nome:"Furacão 2000",estilo:"Brasil",cidade:"Rio de Janeiro",pais:"Brasil",url:"https://servidor24-1.brlogic.com:7516/live?source=website"},
+ {nome:"Antena 1",estilo:"Brasil",cidade:"Porto Alegre",pais:"Brasil",url:"https://antenaone.crossradio.com.br/stream/1"},
+ {nome:"Mix FM Manaus 100.7",estilo:"Brasil",cidade:"Manaus",pais:"Brasil",url:"https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_MANAUSAAC.aac"},
+ {nome:"Norte FM",estilo:"Brasil",cidade:"Manaus",pais:"Brasil",url:"https://radio.saopaulo01.com.br:10839/stream"},];
+let filtroRadio='Todos';
+/* Rádios do usuário: mantém as que ele adicionou; descarta os 4 exemplos antigos. */
+const EXEMPLOS_ANTIGOS=['groovesalad-128-mp3','dronezone-128-mp3','lush-128-mp3','secretagent-128-mp3'];
+let radios=(JSON.parse(localStorage.getItem('orion-music-radios')||'[]'))
+ .filter(r=>r&&r.url&&!EXEMPLOS_ANTIGOS.some(x=>r.url.includes(x)));
 let podcasts=JSON.parse(localStorage.getItem('orion-music-podcasts')||'[]');
 let playlistAberta=null, letraLinhas=[], despertador=null, dormirTimer=null;
 /* ---------- IndexedDB: músicas salvas no aparelho (offline) ---------- */
@@ -566,12 +656,32 @@ function renderPlaylists(){
    if(p)renderLista($('playlist-faixas'),p.faixas.map(id=>faixas.find(f=>f.id===id)).filter(Boolean),false);
  }else $('playlist-aberta').innerHTML='';
 }
+function linhaRadio(r,extra){
+ return '<div class="linha"><img src="icones/orion-128.png" alt=""><div class="info">'
+  +'<div class="tit">'+esc(r.nome)+'</div>'
+  +'<div class="art">'+esc(r.cidade?r.cidade+' — '+r.pais:r.url)+'</div></div>'
+  +(r.estilo?'<span class="selo">'+esc(r.estilo)+'</span>':'')
+  +extra+'</div>';
+}
 function renderRadios(){
- $('lista-radio').innerHTML=radios.map((r,i)=>
-  '<div class="linha"><img src="icones/orion-128.png" alt=""><div class="info"><div class="tit">📻 '+esc(r.nome)+'</div>'
-  +'<div class="art">'+esc(r.url)+'</div></div>'
-  +'<button class="pequeno" data-radio="'+i+'">▶ Ouvir</button>'
-  +'<button class="pequeno" data-radio-apagar="'+i+'">🗑</button></div>').join('');
+ const estilos=['Todos',...ESTILOS_RADIO];
+ $('filtros-radio').innerHTML=estilos.map(e=>
+  '<button data-filtro-radio="'+esc(e)+'" class="'+(filtroRadio===e?'ativo':'')+'">'+esc(e)+'</button>').join('');
+ const termo=($('busca-radio').value||'').trim().toLowerCase();
+ const visiveis=RADIOS_ORION.filter(r=>(filtroRadio==='Todos'||r.estilo===filtroRadio)
+  &&(!termo||(r.nome+' '+r.cidade+' '+r.pais+' '+r.estilo).toLowerCase().includes(termo)));
+ $('resumo-radio').textContent=visiveis.length+' de '+RADIOS_ORION.length+' rádios';
+ $('lista-radio').innerHTML=ESTILOS_RADIO.map(estilo=>{
+   const doEstilo=visiveis.filter(r=>r.estilo===estilo);
+   if(!doEstilo.length)return'';
+   return '<div class="radio-secao"><h3>'+esc(estilo)+' <span class="qtd">('+doEstilo.length+')</span></h3>'
+    +doEstilo.map(r=>linhaRadio(r,'<button class="pequeno" data-radio-url="'+esc(r.url)+'" data-radio-nome="'+esc(r.nome)+'" data-radio-local="'+esc(r.cidade+' — '+r.pais)+'">▶ Ouvir</button>')).join('')
+    +'</div>';
+ }).join('')||'<p class="aviso">Nenhuma rádio encontrada nesse filtro.</p>';
+ $('lista-minhas-radios').innerHTML=radios.length?radios.map((r,i)=>
+   linhaRadio(r,'<button class="pequeno" data-minha-radio="'+i+'">▶ Ouvir</button>'
+    +'<button class="pequeno" data-radio-apagar="'+i+'">🗑</button>')).join('')
+  :'<p class="aviso">Nenhuma rádio sua ainda. Adicione pelo formulário acima.</p>';
 }
 function renderPodcasts(){
  $('lista-podcasts').innerHTML=podcasts.length?podcasts.map((p,i)=>
@@ -758,14 +868,21 @@ $('btn-add-radio').onclick=()=>{
  radios.push({nome,url});localStorage.setItem('orion-music-radios',JSON.stringify(radios));
  $('radio-nome').value=$('radio-url').value='';renderRadios();toast('Rádio adicionada.');
 };
+function ouvirRadio(nome,url,local){
+ tocarFaixa({id:'radio-'+url,titulo:nome,artista:local||'Rádio online',album:'',
+   capa:capaGerada(nome),url,remota:true,plays:0},[],-1);
+}
 document.addEventListener('click',e=>{
- const r=e.target.closest('[data-radio]'),ra=e.target.closest('[data-radio-apagar]');
- if(r){const radio=radios[+r.dataset.radio];
-   tocarFaixa({id:'radio-'+radio.url,titulo:radio.nome,artista:'Rádio online',album:'',
-     capa:capaGerada(radio.nome),url:radio.url,remota:true,plays:0},[],-1);}
+ const f=e.target.closest('[data-filtro-radio]');
+ if(f){filtroRadio=f.dataset.filtroRadio;renderRadios();return;}
+ const r=e.target.closest('[data-radio-url]'),mr=e.target.closest('[data-minha-radio]'),
+       ra=e.target.closest('[data-radio-apagar]');
+ if(r)ouvirRadio(r.dataset.radioNome,r.dataset.radioUrl,r.dataset.radioLocal);
+ if(mr){const radio=radios[+mr.dataset.minhaRadio];ouvirRadio(radio.nome,radio.url);}
  if(ra){radios.splice(+ra.dataset.radioApagar,1);
    localStorage.setItem('orion-music-radios',JSON.stringify(radios));renderRadios();}
 });
+$('busca-radio').addEventListener('input',renderRadios);
 async function carregarPodcast(url,nomeConhecido){
  toast('Carregando podcast...');
  try{

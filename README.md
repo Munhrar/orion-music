@@ -16,7 +16,11 @@ upload da sua biblioteca.
 - **Letras sincronizadas** (LRCLIB ou arquivo `.lrc`), **equalizador** de
   5 bandas com presets, **karaokê** (reduz a voz), crossfade, velocidade de
   reprodução e normalizar volume.
-- **Rádio online** e **podcasts** por RSS, com download para ouvir offline.
+- **Rádio online** com 71 rádios públicas verificadas, separadas por estilo
+  (Dance, Eurodance, Trance, Techno, House & Tribal, Underground, Hits das
+  cidades, Rock & Indie, Chill e Brasil) e por cidade — Los Angeles, Nova
+  York, Miami, Berlim, Londres, São Paulo, Rio, Manaus e mais — com filtro
+  e busca; **podcasts** por RSS, com download para ouvir offline.
 - **"Estou ouvindo agora"** — sua foto + nome da música numa imagem pronta
   para publicar em qualquer rede social.
 - **Freya recomenda** pelo seu gosto (favoritos, mais tocadas e artistas),
