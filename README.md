@@ -31,7 +31,10 @@ upload da sua biblioteca.
 - **"Estou ouvindo agora"** — sua foto + nome da música numa imagem pronta
   para publicar em qualquer rede social.
 - **Freya recomenda** pelo seu gosto (favoritos, mais tocadas e artistas),
-  com playlist automática e conversa opcional via Ollama local.
+  com playlist automática — e **Freya na nuvem automática e gratuita**:
+  playlist por clima, explicação de recomendação e sugestão de rádio por
+  clima, **sem chave, sem conta e sem configuração** (veja abaixo). Ollama
+  local continua como opção avançada escondida, para quem já usa.
 - Tema escuro/claro, mini player, atalhos de teclado (espaço, setas, N/P, M),
   temporizador para dormir, despertador musical, converter/cortar para WAV,
   editar informações e capa, e sincronizar PC/celular por arquivo.
@@ -61,6 +64,22 @@ npm run dist:linux # Linux (.AppImage/.deb)
 
 O APK Android é gerado pelo workflow do GitHub Actions (Capacitor).
 
+## Freya na nuvem (automática e gratuita)
+
+Na aba **Freya recomenda**, a Freya funciona na nuvem do Orion: é só
+escrever o pedido (ex.: "monte algo para treinar", "algo animado de Miami")
+e tocar em **Perguntar**, **Montar playlist por clima**, **Explicar
+recomendação** ou **Sugerir rádio por clima**. Não precisa criar conta,
+colar chave nem configurar nada — e não custa nada.
+
+**Privacidade, em português simples:** só o seu pedido e os nomes de
+artistas e gêneros são enviados ao serviço para gerar a resposta. Nenhuma
+música, nenhuma letra e nenhuma senha saem do seu aparelho, e nada fica
+guardado no serviço. A Freya só age quando você toca em um botão, e dá para
+**desligar** no interruptor "Freya na nuvem" da aba — desligada, nada é
+enviado e o Orion Music continua funcionando normalmente, inclusive
+offline.
+
 ## YouTube, Spotify e Deezer
 
 Cada serviço usa a **conta e as chaves do próprio usuário** (OAuth oficial /
@@ -75,6 +94,11 @@ funcionam — o Orion não inventa acesso e nunca pede sua senha. Prévias de
 - Sincronização PC/celular é **por arquivo exportado**, não automática em nuvem.
 - O despertador só toca com o Orion Music aberto.
 - Rádio, podcasts e letras dependem dos sites de origem estarem no ar.
+- A Freya na nuvem precisa de internet e tem limite de uso gratuito
+  (30 pedidos por dia e 5 por minuto por aparelho); ao atingir o limite,
+  ela avisa em português e o resto do Orion Music segue normal. A resposta
+  é uma sugestão em texto e pode citar artistas/músicas fora da sua
+  biblioteca — ela não baixa nem toca música sozinha.
 
 ## Requisitos
 

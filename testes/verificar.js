@@ -32,6 +32,12 @@ const recursos = {
   'normalizar volume': 'chk-normalizar', 'editar informações': 'modalEditar',
   'capa automática': 'capaGerada', 'sincronizar PC/celular': 'btn-exportar-sync',
   'Freya recomenda': 'recomendarFreya', 'karaokê': 'aplicarKaraoke',
+  'Freya na nuvem (módulo)': '<script src="freya-nuvem-music.js"></script>',
+  'Freya na nuvem (interruptor)': 'chk-freya-nuvem',
+  'Freya na nuvem (playlist por clima)': 'btn-freya-playlist-clima',
+  'Freya na nuvem (explicar)': 'btn-freya-explicar',
+  'Freya na nuvem (rádio por clima)': 'btn-freya-radio-clima',
+  'Freya na nuvem (aviso de privacidade)': 'freya-privacidade',
   'converter/cortar': 'bufferParaWav', 'despertador': 'btn-despertador',
   'compartilhar': 'navigator.share', 'estou ouvindo agora': 'gerarImagemOuvindo',
   'foto do usuário': 'btn-foto-usuario', 'Spotify (conta do usuário)': 'accounts.spotify.com',
@@ -45,13 +51,14 @@ ok(!html.includes('versão 1.0.0') && !html.includes('Windows, Mac, Linux e Andr
 // 4. Arquivos de pacote
 for (const f of ['package.json', 'capacitor.config.json', 'electron/main.js',
                  'build/icon.ico', 'build/icon.icns', 'build/icon.png',
-                 'app/manifest.webmanifest', 'app/sw.js',
+                 'app/manifest.webmanifest', 'app/sw.js', 'app/freya-nuvem-music.js',
                  '.github/workflows/build-tudo.yml',
                  'android-res/mipmap-xxxhdpi/ic_launcher.png',
                  'banner.png', 'README.md', 'LICENSE'])
   ok(fs.existsSync(path.join(raiz, f)), 'arquivo: ' + f);
 
 const pkg = JSON.parse(fs.readFileSync(path.join(raiz, 'package.json'), 'utf8'));
+ok(pkg.version === '1.0.8', 'versão 1.0.8 no package.json');
 ok(pkg.build.win.icon === 'build/icon.ico', 'instalador Windows com ícone Orion');
 ok(pkg.build.mac.icon === 'build/icon.icns', 'Mac com ícone Orion');
 const wf = fs.readFileSync(path.join(raiz, '.github/workflows/build-tudo.yml'), 'utf8');

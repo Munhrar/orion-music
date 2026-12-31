@@ -325,15 +325,27 @@ body.mini main{display:none}
     <button id="btn-freya-playlist">Montar playlist do meu gosto</button></div>
     <div id="freya-lista"></div>
     <h3>Perguntar à Freya</h3>
+    <p class="aviso" id="freya-privacidade">A Freya funciona na nuvem do Orion, de graça e sem você configurar nada. Só o seu pedido e os nomes de artistas e gêneros são enviados ao serviço para gerar a resposta. Nenhuma música, nenhuma letra e nenhuma senha saem do seu aparelho, e nada fica guardado no serviço. Você pode desligar a Freya na nuvem quando quiser; o Orion Music continua funcionando sem ela.</p>
     <div class="barra-ferramentas">
-      <input id="freya-pergunta" placeholder="Ex.: o que eu mais ouço? monte algo para treinar" size="44">
+      <label><input type="checkbox" id="chk-freya-nuvem" checked> Freya na nuvem (automática e gratuita, sem chave)</label>
+    </div>
+    <div class="barra-ferramentas">
+      <input id="freya-pergunta" placeholder="Ex.: monte algo para treinar; algo animado de Miami" size="44">
       <button id="btn-freya-perguntar">Perguntar</button>
     </div>
     <div class="barra-ferramentas">
-      <input id="ollama-url" placeholder="Ollama local (opcional): http://127.0.0.1:11434" size="38">
-      <input id="ollama-modelo" placeholder="modelo" size="16">
+      <button id="btn-freya-playlist-clima">Montar playlist por clima</button>
+      <button id="btn-freya-explicar">Explicar recomendação</button>
+      <button id="btn-freya-radio-clima">Sugerir rádio por clima</button>
     </div>
-    <p class="aviso">Sem Ollama, a Freya responde com base na sua biblioteca, neste aparelho. Com o seu Ollama ligado, ela conversa de verdade.</p>
+    <details>
+      <summary>Opção avançada: Ollama local (opcional)</summary>
+      <div class="barra-ferramentas" style="margin-top:8px">
+        <input id="ollama-url" placeholder="Ollama local (opcional): http://127.0.0.1:11434" size="38">
+        <input id="ollama-modelo" placeholder="modelo" size="16">
+      </div>
+      <p class="aviso">Se você preencher o Ollama, o botão Perguntar usa o seu Ollama. Sem ele, a Freya na nuvem responde; desligada a nuvem, ela responde com base na sua biblioteca, neste aparelho.</p>
+    </details>
     <div id="freya-resposta">Oi, Daniel. Adicione músicas e toque algumas; eu aprendo seu gosto e recomendo daqui.</div>
   </section>
 </main>
@@ -362,6 +374,7 @@ body.mini main{display:none}
 <audio id="audio-a" preload="auto"></audio>
 <audio id="audio-b" preload="auto"></audio>
 <audio id="audio-stream" preload="auto"></audio>
+<script src="freya-nuvem-music.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -1535,6 +1548,42 @@ $('btn-freya-playlist').onclick=()=>{
  salvarPlaylists();renderPlaylists();
  $('freya-resposta').textContent='Montei a playlist “'+nome+'” com '+lista.length+' música(s) pelo seu gosto. Está na aba Playlists.';
 };
+/* Freya na nuvem: automática e gratuita, sem chave nem configuração.
+   Só o pedido e nomes de artistas/gêneros saem do aparelho — nenhum áudio,
+   nenhuma letra, nenhuma senha. Desligável no interruptor da aba. */
+function freyaNuvemDisponivel(){return typeof FreyaNuvemMusic!=='undefined';}
+async function pedirFreyaNuvem(fazer){
+ const caixa=$('freya-resposta');
+ if(!freyaNuvemDisponivel()){caixa.textContent='A Freya na nuvem não carregou nesta cópia do Orion Music. Suas músicas e rádios continuam funcionando normalmente.';return;}
+ caixa.textContent='Pensando...';
+ try{caixa.textContent=await fazer();}
+ catch(e){caixa.textContent=e.message;} // mensagem já amigável, em português
+}
+$('btn-freya-playlist-clima').onclick=()=>pedirFreyaNuvem(()=>
+ FreyaNuvemMusic.montarPlaylistClima($('freya-pergunta').value.trim(),
+  [...new Set(faixas.map(f=>f.artista).filter(Boolean))])); // só nomes, sem títulos
+$('btn-freya-explicar').onclick=()=>pedirFreyaNuvem(()=>
+ FreyaNuvemMusic.explicarRecomendacao($('freya-pergunta').value.trim()));
+$('btn-freya-radio-clima').onclick=()=>pedirFreyaNuvem(()=>{
+ const catalogo=RADIOS_ORION.slice(0,60)
+  .map(r=>r.nome+' ('+r.estilo+', '+r.cidade+')').join('; '); // sem endereço do stream
+ return FreyaNuvemMusic.sugerirRadioClima(
+  $('freya-pergunta').value.trim()+'\nRádios disponíveis: '+catalogo);
+});
+(function(){
+ const chk=$('chk-freya-nuvem');
+ if(freyaNuvemDisponivel()){
+  $('freya-privacidade').textContent=FreyaNuvemMusic.AVISO_PRIVACIDADE_FREYA_MUSIC;
+  chk.checked=FreyaNuvemMusic.freyaNuvemAtiva();
+ }else{chk.checked=false;chk.disabled=true;}
+ chk.onchange=()=>{
+  if(!freyaNuvemDisponivel())return;
+  FreyaNuvemMusic.definirFreyaNuvemAtiva(chk.checked);
+  $('freya-resposta').textContent=chk.checked
+   ?'Freya na nuvem ligada. Escreva um pedido e toque em um dos botões.'
+   :'Freya na nuvem desligada. Nada é enviado; suas músicas e rádios continuam funcionando normalmente.';
+ };
+})();
 async function perguntarFreya(){
  const pergunta=$('freya-pergunta').value.trim();if(!pergunta)return;
  cfg.ollamaUrl=$('ollama-url').value.trim();cfg.ollamaModelo=$('ollama-modelo').value.trim();salvarCfg();
@@ -1549,6 +1598,14 @@ async function perguntarFreya(){
      const d=await r.json();caixa.textContent=d.response||'O Ollama não respondeu.';
      return;
    }catch(e){caixa.textContent='Não alcancei seu Ollama ('+e.message+'). Respondendo pela biblioteca:\n\n';}
+ }else if(freyaNuvemDisponivel()&&FreyaNuvemMusic.freyaNuvemAtiva()){
+  // Padrão do cliente: Freya na nuvem, só com o pedido e nomes de artistas.
+  try{
+   const artistas=[...new Set(faixas.map(f=>f.artista).filter(Boolean))].slice(0,40).join(', ');
+   caixa.textContent=await FreyaNuvemMusic.explicarRecomendacao(
+    pergunta+(artistas?'\nArtistas da minha biblioteca (só nomes): '+artistas:''));
+   return;
+  }catch(e){caixa.textContent=e.message+'\n\nRespondendo pela biblioteca:\n\n';}
  }else caixa.textContent='';
  const mais=[...faixas].sort((a,b)=>(b.plays||0)-(a.plays||0)).slice(0,5);
  const favs=faixas.filter(f=>f.fav);
@@ -1556,7 +1613,7 @@ async function perguntarFreya(){
    ?'Você tem '+faixas.length+' música(s), '+favs.length+' favorita(s).\n'
      +(mais[0]&&mais[0].plays?'Mais tocada: '+mais[0].titulo+' ('+mais[0].plays+'x).\n':'Ainda não tocou nada.\n')
      +'Top do seu gosto: '+[...faixas].sort((a,b)=>pontuar(b)-pontuar(a)).slice(0,5).map(f=>f.titulo).join(', ')
-     +'.\nUse “Montar playlist do meu gosto” e eu deixo pronta. Para conversa livre, ligue seu Ollama no campo acima.'
+     +'.\nUse “Montar playlist do meu gosto” e eu deixo pronta. Para conversa livre, ligue a Freya na nuvem acima.'
    :'Biblioteca vazia, Daniel. Adicione músicas primeiro.';
 }
 $('btn-freya-perguntar').onclick=perguntarFreya;

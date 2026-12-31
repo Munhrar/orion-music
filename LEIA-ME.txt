@@ -1,4 +1,4 @@
-ORION MUSIC v1.0.0
+ORION MUSIC v1.0.8
 Player de música leve para Windows, Mac, Linux e Android (APK).
 Emblema Orion (o mesmo do Orion Video Converter).
 
@@ -11,7 +11,9 @@ equalizador, aleatório/repetir, fila, histórico, mais tocadas, rádio online,
 podcasts (RSS) com download offline, tema escuro/claro, mini player, atalhos
 de teclado (espaço, setas, N/P, M), temporizador para dormir, crossfade,
 velocidade, normalizar volume, editar informações, capa automática,
-sincronizar PC/celular por arquivo, Freya recomendando pelo seu gosto,
+sincronizar PC/celular por arquivo, Freya recomendando pelo seu gosto e Freya na nuvem automática e gratuita
+(sem chave nem configuração; só o pedido e nomes de artistas/gêneros são
+enviados, nenhum áudio sai do aparelho; dá para desligar na aba da Freya),
 karaokê (reduz a voz), converter/cortar para WAV, despertador musical,
 compartilhar e "Estou ouvindo agora" (sua foto + nome da música, para
 qualquer rede social).

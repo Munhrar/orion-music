@@ -1,6 +1,6 @@
 {
   "name": "orion-music",
-  "version": "1.0.0",
+  "version": "1.0.8",
   "description": "Orion Music - player de música leve para Windows, Mac, Linux e Android",
   "main": "electron/main.js",
   "author": {

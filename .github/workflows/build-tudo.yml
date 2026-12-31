@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag da release (ex.: v1.0.0)"
+        description: "Tag da release (ex.: v1.0.8)"
         required: true
-        default: "v1.0.0"
+        default: "v1.0.8"
 permissions:
   contents: write
 jobs:
@@ -16,7 +16,7 @@ jobs:
         include:
           - os: windows-latest
             comando: npm run dist:win
-          - os: macos-latest
+          - os: macos-14
             comando: npm run dist:mac
           - os: ubuntu-latest
             comando: npm run dist:linux
@@ -89,7 +89,7 @@ jobs:
           tag_name: ${{ inputs.tag }}
           name: Orion Music ${{ inputs.tag }}
           body: |
-            Orion Music - player de música leve.
+            Orion Music - player de música leve, agora com a Freya na nuvem automática e gratuita (sem chave nem configuração; só o pedido e nomes de artistas/gêneros são enviados, nenhum áudio sai do aparelho; dá para desligar na aba da Freya).
             Windows: instalador .exe | Mac: .dmg | Linux: .AppImage/.deb | Android: .apk
             O APK é de teste (debug, sem assinatura de loja): o Android pode pedir permissão para instalar.
             Instaladores sem assinatura digital: o Windows/Mac pode mostrar aviso na primeira abertura.
